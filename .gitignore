@@ -73,3 +73,5 @@ SHA256SUMS.txt
 guardian-artifact/
 publicar-*.sh
 csn_lanzamiento.sh
+*.antes-fix
+*.backup-*
