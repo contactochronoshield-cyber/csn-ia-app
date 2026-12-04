@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chrono Lab</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b1220;color:#e6edf7;font-family:system-ui,sans-serif}
+#tabs{display:flex;gap:8px;padding:10px;border-bottom:1px solid #1e2a44}
+#tabs button{flex:1;padding:10px;border:1px solid #25365a;border-radius:10px;background:#101a30;color:#cfe0ff;font-size:15px}
+#tabs button.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.pane{display:none;height:calc(100% - 62px);overflow:auto;padding:12px}
+.pane.on{display:block}
+#out{white-space:pre-wrap;word-break:break-word;font:14px/1.45 ui-monospace,Menlo,monospace;color:#9be7b0}
+#row{display:flex;gap:6px;margin-top:6px;align-items:center;font:14px ui-monospace,Menlo,monospace}
+#pr{color:#7dd3fc;white-space:nowrap}
+#cmd{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:inherit}
+.les{display:block;width:100%;text-align:left;margin:0 0 8px;padding:12px;border:1px solid #25365a;border-radius:12px;background:#101a30;color:#e6edf7;font-size:15px}
+.les small{display:block;color:#8aa4d6;margin-top:2px}
+#ed{width:100%;height:190px;background:#060b16;color:#e6edf7;border:1px solid #25365a;border-radius:10px;padding:10px;font:13px/1.4 ui-monospace,Menlo,monospace}
+#run,#back{padding:10px 16px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-size:15px;margin:8px 8px 8px 0}
+#back{background:#25365a}
+#lout{white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,monospace;color:#9be7b0;background:#060b16;border-radius:10px;padding:10px;min-height:60px}
+#ltx{color:#cfe0ff;line-height:1.5}
+</style></head><body>
+<div id="tabs"><button id="t1" class="on">Terminal</button><button id="t2">Lecciones JS</button></div>
+<div id="term" class="pane on"><div id="out"></div>
+<div id="row"><span id="pr"></span><input id="cmd" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="escribe help"></div></div>
+<div id="les" class="pane"><div id="lst"></div>
+<div id="det" style="display:none"><h3 id="lt"></h3><div id="ltx"></div><textarea id="ed" spellcheck="false"></textarea>
+<div><button id="run">Ejecutar</button><button id="back">Volver</button></div><div id="lout"></div></div></div>
+<script id="eng">
+var TREE={
+ home:{
+  'bienvenida.txt':'Bienvenido a Chrono Lab.\nAqui practicas redes, ciberseguridad y programacion sin riesgo.\nTodo es SIMULADO: no toca tu telefono ni la red.\nEscribe help para ver los comandos.',
+  'leeme.txt':'Retos:\n1) Encuentra las IPs que fallaron al entrar: cat /var/log/auth.log | grep Failed\n2) Calcula una red: ipcalc 192.168.1.10/24\n3) Genera un hash: sha256 hola',
+  redes:{'ips-privadas.txt':'Rangos privados (RFC 1918):\n10.0.0.0/8\n172.16.0.0/12\n192.168.0.0/16\nNo se enrutan en internet.'}
+ },
+ etc:{hosts:'127.0.0.1 localhost\n::1 localhost','resolv.conf':'nameserver 1.1.1.1'},
+ var:{log:{'auth.log':'Dec 03 02:11:09 sshd[311]: Failed password for root from 203.0.113.7\nDec 03 02:11:12 sshd[311]: Failed password for root from 203.0.113.7\nDec 03 02:11:15 sshd[311]: Failed password for admin from 203.0.113.7\nDec 03 08:40:01 sshd[512]: Accepted publickey for dani from 192.168.1.20\nDec 03 09:02:44 sshd[640]: Failed password for pi from 198.51.100.9'}}
+};
+var ST={cwd:['home'],hist:[]};
+function nodeAt(p){var n=TREE;for(var i=0;i<p.length;i++){if(n===null||typeof n!=='object'||!Object.prototype.hasOwnProperty.call(n,p[i]))return undefined;n=n[p[i]];}return n;}
+function resolve(a){var p;a=a||'';if(a.charAt(0)==='/'){p=[];}else if(a.charAt(0)==='~'){p=['home'];a=a.slice(1);}else{p=ST.cwd.slice();}var s=a.split('/');for(var i=0;i<s.length;i++){if(!s[i]||s[i]==='.')continue;if(s[i]==='..')p.pop();else p.push(s[i]);}return p;}
+function tok(l){var r=[],re=/"([^"]*)"|'([^']*)'|(\S+)/g,m;while((m=re.exec(l))){r.push(m[1]!==undefined?m[1]:(m[2]!==undefined?m[2]:m[3]));}return r;}
+function ip2n(s){var a=s.split('.');if(a.length!==4)return null;var n=0;for(var i=0;i<4;i++){if(!/^\d{1,3}$/.test(a[i])||+a[i]>255)return null;n=n*256+(+a[i]);}return n;}
+function n2ip(n){return [n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join('.');}
+function hex(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');}
+var MAN={
+ ls:'ls [ruta] - lista archivos y carpetas.',cd:'cd ruta - cambia de carpeta (.. sube, ~ va a home).',
+ cat:'cat archivo - muestra el contenido.',grep:'grep [-i] [-n] patron [archivo] - filtra lineas. Tambien funciona con tuberia: cat archivo | grep patron',
+ ipcalc:'ipcalc IP/prefijo - calcula red, mascara, broadcast y hosts. Ej: ipcalc 10.0.0.5/16',
+ sha256:'sha256 texto - hash SHA-256. Un hash no se puede revertir; sirve para verificar integridad.',
+ base64:'base64 texto | base64 -d texto - codifica o decodifica. NO es cifrado, solo representacion.',
+ ping:'ping host - prueba de alcance (aqui simulada).',nslookup:'nslookup dominio - consulta DNS (aqui simulada).',
+ ataque:'ataque [nombre] - explica ataques comunes y como defenderte. Solo texto educativo.'
+};
+var ATK={
+ phishing:'PHISHING (simulacion educativa)\nQue es: un mensaje falso que imita a tu banco o a una empresa para que entregues claves.\nSenales: urgencia, enlaces raros, errores de ortografia, pide claves por chat.\nDefensa: no abras enlaces; entra tu mismo al sitio oficial; activa verificacion en dos pasos.',
+ 'fuerza-bruta':'FUERZA BRUTA (simulacion educativa)\nQue es: probar miles de claves hasta acertar. Mira: cat /var/log/auth.log | grep Failed\nSenales: muchos intentos fallidos desde la misma IP.\nDefensa: claves largas, llaves SSH, limitar intentos, bloquear la IP.',
+ mitm:'HOMBRE EN EL MEDIO (simulacion educativa)\nQue es: alguien se interpone en tu conexion, tipico en wifi publico.\nSenales: avisos de certificado, paginas sin candado.\nDefensa: HTTPS, VPN en redes publicas, no ignorar avisos de certificado.'
+};
+var AVISO='\nAviso: practicar ataques contra sistemas ajenos sin permiso es delito (en Colombia, Ley 1273 de 2009). Aqui todo es texto simulado.';
+var CMD={};
+CMD.help=function(){return 'Comandos:\n help clear pwd ls cd cat echo head wc grep whoami date uname history man\n ping nslookup ipcalc sha256 base64 ataque\nTuberias: cat /var/log/auth.log | grep Failed\nProbar: man ipcalc';};
+CMD.clear=function(){return '\u0000CLEAR';};
+CMD.pwd=function(){return '/'+ST.cwd.join('/');};
+CMD.whoami=function(){return 'invitado';};
+CMD.date=function(){return new Date().toString();};
+CMD.uname=function(){return 'ChronoLab 1.0 (simulado)';};
+CMD.history=function(){return ST.hist.map(function(h,i){return (i+1)+'  '+h;}).join('\n');};
+CMD.echo=function(a){return a.join(' ');};
+CMD.ls=function(a){var p=a[0]?resolve(a[0]):ST.cwd,n=nodeAt(p);if(n===undefined)return 'ls: no existe '+(a[0]||'');if(typeof n==='string')return a[0];return Object.keys(n).map(function(k){return typeof n[k]==='object'?k+'/':k;}).join('  ');};
+CMD.cd=function(a){var p=resolve(a[0]||'~'),n=nodeAt(p);if(n===undefined)return 'cd: no existe '+a[0];if(typeof n==='string')return 'cd: no es una carpeta';ST.cwd=p;return '';};
+CMD.cat=function(a,inp){if(!a[0])return inp!=null?inp:'Uso: cat archivo';var n=nodeAt(resolve(a[0]));if(typeof n!=='string')return 'cat: '+a[0]+': no existe o es carpeta';return n;};
+CMD.head=function(a,inp){var k=10,f=null;for(var i=0;i<a.length;i++){if(a[i]==='-n'){k=+a[i+1]||10;i++;}else f=a[i];}var t=inp;if(f){var n=nodeAt(resolve(f));if(typeof n!=='string')return 'head: '+f+': no existe';t=n;}if(t==null)return 'Uso: head [-n N] archivo';return t.split('\n').slice(0,k).join('\n');};
+CMD.wc=function(a,inp){var t=inp;if(a[0]){var n=nodeAt(resolve(a[0]));if(typeof n!=='string')return 'wc: '+a[0]+': no existe';t=n;}if(t==null)return 'Uso: wc archivo';var w=t.trim()?t.trim().split(/\s+/).length:0;return t.split('\n').length+' lineas  '+w+' palabras  '+t.length+' caracteres';};
+CMD.grep=function(a,inp){var ci=false,nn=false,r=[];a.forEach(function(x){if(x==='-i')ci=true;else if(x==='-n')nn=true;else r.push(x);});var pat=r[0];if(!pat)return 'Uso: grep [-i] [-n] patron [archivo]';var t;if(r[1]){var f=nodeAt(resolve(r[1]));if(typeof f!=='string')return 'grep: '+r[1]+': no existe o es carpeta';t=f;}else if(inp!=null){t=inp;}else return 'Uso: grep patron archivo';var p=ci?pat.toLowerCase():pat,o=[];t.split('\n').forEach(function(l,k){if((ci?l.toLowerCase():l).indexOf(p)>-1)o.push((nn?(k+1)+':':'')+l);});return o.join('\n');};
+CMD.man=function(a){if(!a[0])return 'Uso: man comando';return MAN[a[0]]||('No hay manual para '+a[0]+'. Prueba help.');};
+CMD.ping=function(a){var h=a[0];if(!h)return 'Uso: ping host';var o='PING '+h+' (simulado)\n';for(var i=1;i<=4;i++)o+='64 bytes de '+h+': icmp_seq='+i+' ttl=57 tiempo='+(18+((h.length*7+i*5)%23))+' ms\n';return o+'--- 4 enviados, 4 recibidos (SIMULACION: no sale a la red)';};
+CMD.nslookup=function(a){if(!a[0])return 'Uso: nslookup dominio';return 'Servidor: 1.1.1.1 (simulado)\nNombre: '+a[0]+'\nDireccion: 203.0.113.'+(10+(a[0].length%200))+'  (rango de documentacion, no es la IP real)';};
+CMD.ipcalc=function(a){var m=(a[0]||'').split('/'),ip=ip2n(m[0]),c=+m[1];if(ip===null||m[1]===undefined||!/^\d+$/.test(m[1])||c>32)return 'Uso: ipcalc 192.168.1.10/24';var mask=c===0?0:((0xFFFFFFFF<<(32-c))>>>0),net=(ip&mask)>>>0,bc=(net|((~mask)>>>0))>>>0,h=c>=31?(c===32?1:2):Math.pow(2,32-c)-2;var priv=(ip>>>24===10)||((ip>>>20)===0xAC1)||((ip>>>16)===0xC0A8);return 'IP:        '+n2ip(ip)+'\nMascara:   '+n2ip(mask)+'\nRed:       '+n2ip(net)+'/'+c+'\nBroadcast: '+n2ip(bc)+'\nHosts:     '+h+'\nTipo:      '+(priv?'privada (RFC 1918)':'publica o especial');};
+CMD.sha256=async function(a,inp){var t=a.length?a.join(' '):inp;if(t==null||t==='')return 'Uso: sha256 texto';if(!(globalThis.crypto&&crypto.subtle))return 'sha256 no esta disponible en este WebView.';return hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)));};
+CMD.base64=function(a,inp){var d=a[0]==='-d',t=(d?a.slice(1):a).join(' ');if(!t&&inp!=null)t=inp;if(!t)return 'Uso: base64 [-d] texto';try{return d?decodeURIComponent(escape(atob(t))):btoa(unescape(encodeURIComponent(t)));}catch(e){return 'base64: entrada invalida';}};
+CMD.ataque=function(a){if(!a[0])return 'Ataques (texto educativo): '+Object.keys(ATK).join(', ')+'\nEj: ataque phishing'+AVISO;return ATK[a[0]]?ATK[a[0]]+AVISO:'No conozco ese. Opciones: '+Object.keys(ATK).join(', ');};
+async function exec(line){line=(line||'').trim();if(!line)return '';ST.hist.push(line);var segs=line.split('|'),inp=null,out='';for(var i=0;i<segs.length;i++){var t=tok(segs[i]);if(!t.length)continue;var f=Object.prototype.hasOwnProperty.call(CMD,t[0])?CMD[t[0]]:null;if(!f)return t[0]+': comando no encontrado. Escribe help.';out=await f(t.slice(1),inp);inp=String(out);}return String(out);}
+</script>
+<script id="ui">
+(function(){
+function $(i){return document.getElementById(i);}
+var out=$('out'),cmd=$('cmd'),pr=$('pr'),hi=-1;
+function prompt(){pr.textContent='invitado@lab:/'+ST.cwd.join('/')+'$';}
+function put(t){out.textContent+=t+'\n';}
+function bottom(){var p=$('term');p.scrollTop=p.scrollHeight;}
+put('Chrono Lab - terminal simulada. Escribe help.');prompt();
+cmd.addEventListener('keydown',async function(e){
+ if(e.key==='ArrowUp'){if(ST.hist.length){hi=hi<0?ST.hist.length-1:Math.max(0,hi-1);cmd.value=ST.hist[hi];}e.preventDefault();return;}
+ if(e.key!=='Enter')return;
+ var l=cmd.value;cmd.value='';hi=-1;put(pr.textContent+' '+l);
+ var r;try{r=await exec(l);}catch(x){r='Error: '+x.message;}
+ if(r==='\u0000CLEAR')out.textContent='';else if(r)put(r);
+ prompt();bottom();
+});
+function tab(n){$('t1').className=n===1?'on':'';$('t2').className=n===2?'on':'';$('term').className='pane'+(n===1?' on':'');$('les').className='pane'+(n===2?' on':'');if(n===1)cmd.focus();}
+$('t1').onclick=function(){tab(1);};$('t2').onclick=function(){tab(2);};
+var L=[
+ {t:'Variables y texto',v:'Basico',x:'Guarda datos en variables y muestralos con console.log.',c:['let nombre = "Dani";','let anios = 14;','console.log("Hola " + nombre + ", " + anios + " anios de experiencia");']},
+ {t:'Funciones: clave fuerte',v:'Basico',x:'Una clave fuerte es larga y mezcla tipos de caracteres. Prueba la funcion con distintas claves.',c:['function esFuerte(p) {','  return p.length >= 12 && /[A-Z]/.test(p) && /[0-9]/.test(p) && /[^A-Za-z0-9]/.test(p);','}','console.log(esFuerte("hola123"));','console.log(esFuerte("Soberania#Digital2026"));']},
+ {t:'Arrays y filter: IPs sospechosas',v:'Intermedio',x:'Filtra intentos de acceso fallidos de una lista.',c:['const intentos = [','  {ip:"203.0.113.7", ok:false},','  {ip:"192.168.1.20", ok:true},','  {ip:"203.0.113.7", ok:false}','];','const fallidos = intentos.filter(i => !i.ok);','console.log("Fallidos:", fallidos.length);','console.log(fallidos);']},
+ {t:'Hash SHA-256',v:'Intermedio',x:'Un hash identifica el contenido: si cambia una letra, cambia todo el resultado. Sirve para verificar descargas, como el SHA256SUMS de cada version.',c:['async function sha(t){','  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));','  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("");','}','console.log(await sha("CSN IA"));','console.log(await sha("CSN IA!"));']},
+ {t:'Calculadora de redes (CIDR)',v:'Avanzado',x:'Convierte una IP a numero y calcula la red y el broadcast con operaciones de bits.',c:['const aNum = ip => ip.split(".").reduce((a,b) => a*256 + (+b), 0);','const aIp = n => [n>>>24, (n>>>16)&255, (n>>>8)&255, n&255].join(".");','function red(ip, c){','  const m = c === 0 ? 0 : (0xFFFFFFFF << (32-c)) >>> 0;','  const r = (aNum(ip) & m) >>> 0;','  return {red: aIp(r), broadcast: aIp((r | (~m >>> 0)) >>> 0)};','}','console.log(red("192.168.1.130", 26));']},
+ {t:'Detector de fuerza bruta',v:'Avanzado',x:'Cuenta fallos por IP en un log y marca las que superan un umbral.',c:['const log = `Failed from 203.0.113.7','Failed from 203.0.113.7','Failed from 198.51.100.9','Failed from 203.0.113.7`;','const n = {};','for (const l of log.split("\\n")) { const ip = l.split(" ").pop(); n[ip] = (n[ip]||0) + 1; }','for (const ip in n) console.log(ip, n[ip], n[ip] >= 3 ? "BLOQUEAR" : "ok");']}
+];
+var lst=$('lst');
+L.forEach(function(l,i){var b=document.createElement('button');b.className='les';b.appendChild(document.createTextNode((i+1)+'. '+l.t));var s=document.createElement('small');s.textContent=l.v;b.appendChild(s);b.onclick=function(){open(i);};lst.appendChild(b);});
+function open(i){$('lst').style.display='none';$('det').style.display='block';$('lt').textContent=L[i].t+' ('+L[i].v+')';$('ltx').textContent=L[i].x;$('ed').value=L[i].c.join('\n');$('lout').textContent='';}
+$('back').onclick=function(){$('det').style.display='none';$('lst').style.display='block';};
+$('run').onclick=async function(){var lines=[];var con={log:function(){lines.push(Array.prototype.map.call(arguments,function(x){return typeof x==='object'?JSON.stringify(x):String(x);}).join(' '));}};try{var AF=Object.getPrototypeOf(async function(){}).constructor;await new AF('console',$('ed').value)(con);}catch(e){lines.push('Error: '+e.message);}$('lout').textContent=lines.join('\n')||'(sin salida)';};
+})();
+</script></body></html>
