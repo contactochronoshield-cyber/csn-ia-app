@@ -75,3 +75,5 @@ publicar-*.sh
 csn_lanzamiento.sh
 *.antes-fix
 *.backup-*
+*.antes-fix
+*.backup-*
