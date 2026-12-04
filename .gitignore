@@ -60,3 +60,12 @@ keystore.properties
 *.aab
 build_release.log
 REPORTE_LANZAMIENTO.md
+# csn-limpieza: nada de basura de trabajo en el repo
+backups/
+dist/
+*.log
+*.zip
+*.backup*
+AUDITORIA*
+CSN_IA_AUDIT*
+auditoria*.txt
