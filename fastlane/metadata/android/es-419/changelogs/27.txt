@@ -1,1 +1,1 @@
-Navegacion de 5 pestanas, menu con Nodo, Cuenta y Chrono Lab, estado honesto del asistente, Chrono Lab en espanol y mejoras para F-Droid.
+Navegacion de 5 pestanas, menu con Nodo, Cuenta y Chrono Lab, estado honesto del asistente, Chrono Lab en espanol, seccion Quienes somos y limpieza del proyecto.
