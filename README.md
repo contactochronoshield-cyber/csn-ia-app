@@ -1,313 +1,94 @@
-# CSN IA
-### Chrono Shield Networks
-**Inteligencia artificial · Telecomunicaciones · Ciberseguridad · Redes privadas · Infraestructura soberana**
+<div align="center">
 
-CSN IA es la plataforma de inteligencia tecnológica de Chrono Shield Networks. Integra asistencia mediante IA, conocimiento técnico, seguridad digital, administración de redes, herramientas de análisis y aprendizaje tecnológico.
+# 🛡️ CSN IA
 
-Forma parte de Chrono Shield Systems.
+### Ciberseguridad y soberanía digital en tu bolsillo
 
-Sitio web: https://chronoshieldnetworks.com
-GitHub: https://github.com/contactochronoshield-cyber
-Contacto: contactochronoshield@gmail.com
+Asistente de código abierto para entender, aprender y mejorar tu seguridad digital. Hecho en Bogotá 🇨🇴 para Latinoamérica.
+
+![Licencia](https://img.shields.io/badge/licencia-GPL--3.0--or--later-blue)
+![Android](https://img.shields.io/badge/plataforma-Android-3DDC84)
+![Privacidad](https://img.shields.io/badge/trackers-0-brightgreen)
+![Hecho en](https://img.shields.io/badge/hecho%20en-Bogot%C3%A1-yellow)
+
+[Sitio oficial](https://chronoshieldnetworks.com) · [Descargar](../../releases) · [Reportar un problema](../../issues)
+
+</div>
 
 ---
 
-## 1. Capacidades principales
+## ¿Por qué CSN IA?
 
-- Asistente conversacional de inteligencia artificial.
-- Biblioteca técnica y análisis de documentos PDF.
-- Conocimiento especializado en redes y ciberseguridad.
-- Análisis de intenciones de operaciones de red mediante Network Brain.
-- Gestión de identidad, autenticación y sesiones.
-- Infraestructura de licencias empresariales verificables.
-- Integración con tecnologías de redes privadas y mesh.
-- Guías geográficas y conocimiento local.
-- Buscador con protección de enlaces y orientación antiestafas.
-- Arquitectura Android con funcionalidades locales.
+Casi todas las apps de seguridad te piden confiar en una empresa lejana. CSN IA parte de otra idea: **tus datos, tus redes y tu tecnología deben estar en tus manos.**
 
-## 2. Arquitectura tecnológica
+- 🔒 **Sin rastreadores ni SDKs de Google.** Nada de analítica oculta.
+- 🌐 **Funciona aunque no tengas internet.** El asistente y la guía responden desde tu teléfono.
+- 🧑‍🎓 **Para quien empieza y para quien ya sabe.** Explica sin tecnicismos y también tiene un laboratorio para practicar.
+- 🔍 **Código abierto.** Cualquiera puede revisarlo, auditarlo y mejorarlo.
 
-### Aplicación Android
+## Qué incluye
 
-Aplicación desarrollada con Kotlin y Android WebView.
+| Sección | Para qué sirve |
+|---|---|
+| 💬 **Chat** | Asistente de ciberseguridad, redes y soberanía digital, en español, inglés y portugués |
+| 🏠 **Mi red** | Guía paso a paso para proteger tu negocio, tu casa o tu familia |
+| 🔎 **Buscar** | Buscador con escudo de enlaces y anti-estafa, más noticias de ciberseguridad |
+| 🧭 **Guía** | Orientación sin conexión |
+| 🌍 **Nodo** | Opcional: suma tu teléfono a la red CSN (solo envía un código aleatorio y la versión de la app) |
+| 🧪 **Chrono Lab** | Terminal educativa y lecciones para aprender de forma segura. Es un entorno simulado |
+| ⭐ **Planes** | Gratis para aprender y proteger lo básico; plan avanzado para profesionales y pequeñas organizaciones |
 
-Incluye:
-- Interfaz conversacional.
-- Biblioteca de conocimiento.
-- Buscador.
-- Sección Mi red.
-- Gestión de nodos.
-- Funciones de cuenta y configuración.
-- Guía geográfica offline en desarrollo.
+## Instalación en 1 minuto
 
-### Backend de inteligencia
+1. Ve a [Releases](../../releases) y descarga el último `.apk`.
+2. Verifica el hash SHA-256 publicado junto a la versión.
+3. Instálalo (Android te pedirá permitir instalar apps desde esa fuente).
+4. Abre la app y empieza a preguntar.
 
-Ubicación: `backend/`
+**F-Droid:** estamos preparando la publicación. Cuando esté disponible lo anunciaremos aquí.
 
-Tecnologías:
-- Python.
-- FastAPI.
-- Integración con modelos de lenguaje locales.
-- Biblioteca documental.
-- Recuperación de conocimiento.
-- Análisis de documentos PDF.
+## Compilar desde el código
 
-Endpoints principales:
-- `POST /chat`
-- `POST /reload-docs`
-- `GET /health`
-- `POST /analizar-pdf`
+    git clone https://github.com/contactochronoshield-cyber/csn-ia-app.git
+    cd csn-ia-app/android
+    ./gradlew assembleRelease
 
-### Backend empresarial
+Necesitas JDK 17 y el SDK de Android. Identificador de la app: `net.chronoshield.iaapp`.
 
-Ubicación: `backend-pro/`
+## Privacidad y seguridad
 
-Componentes:
-- `app.py`
-- `identity.py`
-- `license_engine.py`
-- `deployment.py`
-- `network_brain.py`
-- `chrono_mesh.py`
-- `chrono_mesh_v2.py` (en desarrollo)
+- Política de privacidad: [PRIVACY.md](PRIVACY.md)
+- Cómo reportar una vulnerabilidad de forma responsable: [SECURITY.md](SECURITY.md)
+- Licencia: GPL-3.0 o posterior. Ver [LICENSE](LICENSE) y [NOTICE](NOTICE).
 
-Incluye capacidades de autenticación, sesiones, licencias, análisis de red y herramientas de administración.
+## Hoja de ruta
 
-## 3. Identidad y licencias
+- [x] Asistente multilingüe (ES / EN / PT)
+- [x] Biblioteca de ciberseguridad y redes por niveles
+- [x] Escudo de enlaces y anti-estafa
+- [x] Chrono Lab: terminal y lecciones
+- [ ] Publicación en F-Droid
+- [ ] Auditoría de permisos de las apps instaladas
+- [ ] Integración con los cursos de Chrono Future Institute y certificados verificables
+- [ ] Red de nodos comunitaria
 
-CSN IA incorpora infraestructura de identidad empresarial con:
+## Cómo ayudar
 
-- Activación de cuentas.
-- Autenticación.
-- Sesiones.
-- Identificación de usuarios.
-- Preparación para organizaciones y entornos empresariales.
-- Infraestructura de licencias firmadas digitalmente mediante Ed25519.
+Si crees que la soberanía digital importa, puedes:
 
-La verificación de licencias está diseñada para permitir validaciones independientes y funcionamiento offline.
+- ⭐ Darle una estrella al repositorio, ayuda a que más gente lo encuentre.
+- 🐛 Abrir un [issue](../../issues) con errores o ideas.
+- 🌎 Traducir o ampliar la biblioteca de conocimiento (`android/app/src/main/assets`).
+- 📣 Compartirlo con tu familia, tu comunidad o tu empresa.
 
-## 4. Network Brain
+## Sobre Chrono Shield Networks
 
-Network Brain es el componente de análisis de intenciones de red.
-
-Su objetivo es interpretar solicitudes relacionadas con infraestructura, redes privadas y operaciones de conectividad.
-
-El análisis de intenciones no implica autorización automática ni ejecución de operaciones sobre redes.
-
-Las acciones sensibles requieren controles de identidad, autorización y confirmación.
-
-## 5. Chrono Mesh
-
-### Chrono Mesh
-
-Arquitectura de red mesh para conectar nodos y desarrollar infraestructura privada y descentralizada.
-
-### Chrono Mesh Node
-
-Dispositivo físico compuesto por una placa electrónica y antena que forma parte de una red mesh privada.
-
-Precio de referencia: 169.000 COP en Mercado Libre.
-
-Para orientación sobre compatibilidad y adquisición:
-contactochronoshield@gmail.com
-
-### Chrono Mesh v2
-
-Nueva evolución del componente mesh, actualmente en desarrollo e integración.
-
-## 6. Productos y proyectos tecnológicos
-
-### Chrono Cloud Sovereign
-
-Plataforma de nube soberana para almacenamiento y ejecución de aplicaciones sobre infraestructura controlada.
-
-Dispone de tres planes comerciales.
-
-### ChronoOS
-
-Sistema operativo orientado a infraestructura soberana, servidores y centros de datos.
-
-### Chrono Sentinel
-
-Aplicación Android para monitoreo de equipos, nodos y condiciones de conectividad.
-
-### ChronoShieldVPN
-
-Solución VPN basada en WireGuard para establecer túneles cifrados entre dispositivos y redes privadas.
-
-### Chrono-Shield-Onion
-
-Proyecto de red mesh cifrada que contempla autenticación mutua mediante mTLS, detección de anomalías y warrant canary.
-
-Proyecto de código abierto con documentación técnica.
-
-### Chrono Guardians
-
-Herramientas orientadas a detectar comportamientos anómalos y eventos relacionados con la seguridad de infraestructura.
-
-### AAP — Acoustic Anomaly Protocol
-
-Protocolo experimental de análisis acústico para identificar anomalías asociadas a posibles eventos físicos.
-
-## 7. Seguridad digital
-
-CSN IA proporciona orientación y herramientas relacionadas con:
-
-- Detección de enlaces sospechosos.
-- Prevención de estafas.
-- Seguridad de redes Wi-Fi.
-- Redes privadas y VPN.
-- Protección de dispositivos.
-- Análisis de amenazas.
-- Seguridad de infraestructura.
-- Privacidad y soberanía digital.
-
-### Buscador seguro
-
-La pestaña Buscar integra búsqueda, revisión de enlaces, orientación antiestafas y noticias relacionadas con ciberseguridad y redes.
-
-## 8. Biblioteca y formación
-
-La biblioteca documental incluye contenidos sobre:
-
-- Redes privadas.
-- Soberanía digital.
-- Fundamentos de redes.
-- Ciberseguridad.
-- Análisis de metadatos PDF.
-- Rutas de aprendizaje técnico.
-
-La formación contempla tres niveles:
-
-1. Principiante.
-2. Intermedio.
-3. Avanzado.
-
-Los contenidos abarcan Linux, programación, redes, criptografía, firewall, detección de amenazas, análisis defensivo y seguridad de aplicaciones.
-
-## 9. CHRONO LAB — Próxima evolución
-
-CHRONO LAB es el proyecto de laboratorio educativo integrado en CSN IA.
-
-Su objetivo es proporcionar una experiencia de aprendizaje inspirada en las terminales Linux y herramientas de desarrollo móvil.
-
-Capacidades previstas:
-
-- Terminal educativa.
-- Programación Python.
-- JavaScript.
-- Fundamentos de Linux.
-- Laboratorios de redes.
-- Simulación de amenazas.
-- Ejercicios de ciberseguridad defensiva.
-- Entornos de práctica controlados.
-- Misiones y seguimiento del aprendizaje.
-
-Se desarrollará progresivamente con prioridad en la seguridad, el aislamiento y la compatibilidad con dispositivos Android.
-
-## 10. Privacidad y seguridad
-
-CSN IA prioriza una arquitectura local-first.
-
-Los datos y operaciones deben manejarse según los permisos y capacidades de cada módulo.
-
-Principios:
-
-- Protección de credenciales.
-- Gestión controlada de identidad.
-- Autorización para operaciones sensibles.
-- Protección de secretos.
-- Separación entre análisis y ejecución.
-- Prácticas de seguridad defensiva.
-- Respeto por la privacidad de los usuarios.
-
-## 11. Instalación y desarrollo
-
-### Backend principal
-
-```bash
-cd backend
-pip install -r requirements.txt
-```
-
-### Backend empresarial
-
-```bash
-cd backend-pro
-pip install -r requirements.txt
-```
-
-### Android
-
-El proyecto Android se encuentra en:
-
-```text
-android/
-```
-
-Para compilar una versión de depuración desde el directorio Android:
-
-```bash
-gradle assembleDebug
-```
-
-La configuración de modelos, servicios, identidad y licencias debe realizarse según los archivos de configuración y el entorno correspondiente.
-
-## 12. Pruebas
-
-El proyecto dispone de pruebas para componentes de identidad y análisis de intenciones.
-
-```bash
-python -m pytest backend-pro/tests -q
-```
-
-Las capacidades nuevas deben acompañarse de pruebas de integración y validación antes de considerarse terminadas.
-
-## 13. Estado del desarrollo
-
-CSN IA continúa en evolución.
-
-Las funcionalidades se encuentran en diferentes etapas:
-
-- Implementadas.
-- En integración.
-- Experimentales.
-- Planificadas.
-
-La documentación distingue entre capacidades existentes y desarrollos futuros para evitar presentar proyectos pendientes como productos terminados.
-
-## 14. Filosofía
-
-Construimos tecnología para proporcionar mayor control sobre las redes, los datos y la infraestructura digital.
-
-**Construimos. Probamos. Medimos. Mejoramos.**
-
-El tiempo, nuestro aliado.
+Somos una empresa colombiana de infraestructura digital soberana: nube soberana, redes privadas y mesh, ciberseguridad y educación con Chrono Future Institute. Más en [chronoshieldnetworks.com](https://chronoshieldnetworks.com).
 
 ---
 
-Chrono Shield Networks
-A Chrono Shield Systems company
+## English
 
-https://chronoshieldnetworks.com
+**CSN IA** is a free, open-source Android assistant for cybersecurity, private networking and digital sovereignty, built by Chrono Shield Networks in Bogotá, Colombia. No trackers, no Google SDKs, works offline, and designed for both beginners and experts. Download the APK from [Releases](../../releases). Licensed GPL-3.0-or-later.
 
-## CHRONO LAB
-
-CHRONO LAB es el laboratorio educativo integrado en CSN IA.
-
-Incluye:
-- Terminal educativa con comandos simulados.
-- Prácticas introductorias de Python.
-- Ejercicios de JavaScript.
-- Fundamentos de redes: IP, DNS y VPN.
-- Formación defensiva en ciberseguridad: phishing, redes Wi-Fi falsas y contraseñas.
-
-Esta primera versión utiliza ejercicios controlados y simulados. No ejecuta comandos arbitrarios del sistema Android ni sustituye un intérprete completo de Python o JavaScript.
-
-El objetivo es ampliar progresivamente el laboratorio con prácticas aisladas, contenidos offline, seguimiento del aprendizaje y simulaciones técnicas autorizadas.
-
-## Última versión
-
-**CSN IA v1.6.1**
-
-Descarga el APK desde [GitHub Releases](https://github.com/contactochronoshield-cyber/csn-ia-app/releases/latest).
+<sub>Palabras clave: ciberseguridad, soberanía digital, privacidad, app Android de seguridad, asistente offline, VPN, red privada, redes mesh, anti-estafas, código abierto, F-Droid, Latinoamérica, Colombia.</sub>

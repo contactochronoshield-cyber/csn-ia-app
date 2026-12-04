@@ -8,14 +8,14 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import net.chronoshield.iaapp.ai.ChronoNetworkBrainClient
 import net.chronoshield.iaapp.ai.ChronoSessionStore
-impor
-    private val csnChatBaseUrl = baseUrl.trim().trimEnd('/')
-t org.json.JSONObject
+import org.json.JSONObject
 
 class ChronoNetworkBrainBridge(
     private val webView: WebView,
     baseUrl: String
 ) {
+    private val csnChatBaseUrl = baseUrl.trim().trimEnd('/')
+
     private val sessionStore =
         ChronoSessionStore(webView.context.applicationContext)
 
