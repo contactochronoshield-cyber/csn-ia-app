@@ -15,7 +15,7 @@ jobs:
 
     steps:
       - name: Descargar código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Instalar Java
         uses: actions/setup-java@v4
