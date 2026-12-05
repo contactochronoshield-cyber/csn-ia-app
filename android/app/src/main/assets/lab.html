@@ -1,119 +1,1326 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark">
 <title>Chrono Lab</title>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#0b1220;color:#e6edf7;font-family:system-ui,sans-serif}
-#tabs{display:flex;gap:8px;padding:10px;border-bottom:1px solid #1e2a44}
-#tabs button{flex:1;padding:10px;border:1px solid #25365a;border-radius:10px;background:#101a30;color:#cfe0ff;font-size:15px}
-#tabs button.on{background:#2563eb;border-color:#2563eb;color:#fff}
-.pane{display:none;height:calc(100% - 62px);overflow:auto;padding:12px}
-.pane.on{display:block}
-#out{white-space:pre-wrap;word-break:break-word;font:14px/1.45 ui-monospace,Menlo,monospace;color:#9be7b0}
-#row{display:flex;gap:6px;margin-top:6px;align-items:center;font:14px ui-monospace,Menlo,monospace}
-#pr{color:#7dd3fc;white-space:nowrap}
-#cmd{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:inherit}
-.les{display:block;width:100%;text-align:left;margin:0 0 8px;padding:12px;border:1px solid #25365a;border-radius:12px;background:#101a30;color:#e6edf7;font-size:15px}
-.les small{display:block;color:#8aa4d6;margin-top:2px}
-#ed{width:100%;height:190px;background:#060b16;color:#e6edf7;border:1px solid #25365a;border-radius:10px;padding:10px;font:13px/1.4 ui-monospace,Menlo,monospace}
-#run,#back{padding:10px 16px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-size:15px;margin:8px 8px 8px 0}
-#back{background:#25365a}
-#lout{white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,monospace;color:#9be7b0;background:#060b16;border-radius:10px;padding:10px;min-height:60px}
-#ltx{color:#cfe0ff;line-height:1.5}
-</style></head><body>
-<div id="tabs"><button id="t1" class="on">Terminal</button><button id="t2">Lecciones JS</button></div>
-<div id="term" class="pane on"><div id="out"></div>
-<div id="row"><span id="pr"></span><input id="cmd" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="escribe help"></div></div>
-<div id="les" class="pane"><div id="lst"></div>
-<div id="det" style="display:none"><h3 id="lt"></h3><div id="ltx"></div><textarea id="ed" spellcheck="false"></textarea>
-<div><button id="run">Ejecutar</button><button id="back">Volver</button></div><div id="lout"></div></div></div>
-<script id="eng">
-var TREE={
- home:{
-  'bienvenida.txt':'Bienvenido a Chrono Lab.\nAqui practicas redes, ciberseguridad y programacion sin riesgo.\nTodo es SIMULADO: no toca tu telefono ni la red.\nEscribe help para ver los comandos.',
-  'leeme.txt':'Retos:\n1) Encuentra las IPs que fallaron al entrar: cat /var/log/auth.log | grep Failed\n2) Calcula una red: ipcalc 192.168.1.10/24\n3) Genera un hash: sha256 hola',
-  redes:{'ips-privadas.txt':'Rangos privados (RFC 1918):\n10.0.0.0/8\n172.16.0.0/12\n192.168.0.0/16\nNo se enrutan en internet.'}
- },
- etc:{hosts:'127.0.0.1 localhost\n::1 localhost','resolv.conf':'nameserver 1.1.1.1'},
- var:{log:{'auth.log':'Dec 03 02:11:09 sshd[311]: Failed password for root from 203.0.113.7\nDec 03 02:11:12 sshd[311]: Failed password for root from 203.0.113.7\nDec 03 02:11:15 sshd[311]: Failed password for admin from 203.0.113.7\nDec 03 08:40:01 sshd[512]: Accepted publickey for dani from 192.168.1.20\nDec 03 09:02:44 sshd[640]: Failed password for pi from 198.51.100.9'}}
-};
-var ST={cwd:['home'],hist:[]};
-function nodeAt(p){var n=TREE;for(var i=0;i<p.length;i++){if(n===null||typeof n!=='object'||!Object.prototype.hasOwnProperty.call(n,p[i]))return undefined;n=n[p[i]];}return n;}
-function resolve(a){var p;a=a||'';if(a.charAt(0)==='/'){p=[];}else if(a.charAt(0)==='~'){p=['home'];a=a.slice(1);}else{p=ST.cwd.slice();}var s=a.split('/');for(var i=0;i<s.length;i++){if(!s[i]||s[i]==='.')continue;if(s[i]==='..')p.pop();else p.push(s[i]);}return p;}
-function tok(l){var r=[],re=/"([^"]*)"|'([^']*)'|(\S+)/g,m;while((m=re.exec(l))){r.push(m[1]!==undefined?m[1]:(m[2]!==undefined?m[2]:m[3]));}return r;}
-function ip2n(s){var a=s.split('.');if(a.length!==4)return null;var n=0;for(var i=0;i<4;i++){if(!/^\d{1,3}$/.test(a[i])||+a[i]>255)return null;n=n*256+(+a[i]);}return n;}
-function n2ip(n){return [n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join('.');}
-function hex(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');}
-var MAN={
- ls:'ls [ruta] - lista archivos y carpetas.',cd:'cd ruta - cambia de carpeta (.. sube, ~ va a home).',
- cat:'cat archivo - muestra el contenido.',grep:'grep [-i] [-n] patron [archivo] - filtra lineas. Tambien funciona con tuberia: cat archivo | grep patron',
- ipcalc:'ipcalc IP/prefijo - calcula red, mascara, broadcast y hosts. Ej: ipcalc 10.0.0.5/16',
- sha256:'sha256 texto - hash SHA-256. Un hash no se puede revertir; sirve para verificar integridad.',
- base64:'base64 texto | base64 -d texto - codifica o decodifica. NO es cifrado, solo representacion.',
- ping:'ping host - prueba de alcance (aqui simulada).',nslookup:'nslookup dominio - consulta DNS (aqui simulada).',
- ataque:'ataque [nombre] - explica ataques comunes y como defenderte. Solo texto educativo.'
-};
-var ATK={
- phishing:'PHISHING (simulacion educativa)\nQue es: un mensaje falso que imita a tu banco o a una empresa para que entregues claves.\nSenales: urgencia, enlaces raros, errores de ortografia, pide claves por chat.\nDefensa: no abras enlaces; entra tu mismo al sitio oficial; activa verificacion en dos pasos.',
- 'fuerza-bruta':'FUERZA BRUTA (simulacion educativa)\nQue es: probar miles de claves hasta acertar. Mira: cat /var/log/auth.log | grep Failed\nSenales: muchos intentos fallidos desde la misma IP.\nDefensa: claves largas, llaves SSH, limitar intentos, bloquear la IP.',
- mitm:'HOMBRE EN EL MEDIO (simulacion educativa)\nQue es: alguien se interpone en tu conexion, tipico en wifi publico.\nSenales: avisos de certificado, paginas sin candado.\nDefensa: HTTPS, VPN en redes publicas, no ignorar avisos de certificado.'
-};
-var AVISO='\nAviso: practicar ataques contra sistemas ajenos sin permiso es delito (en Colombia, Ley 1273 de 2009). Aqui todo es texto simulado.';
-var CMD={};
-CMD.help=function(){return 'Comandos:\n help clear pwd ls cd cat echo head wc grep whoami date uname history man\n ping nslookup ipcalc sha256 base64 ataque\nTuberias: cat /var/log/auth.log | grep Failed\nProbar: man ipcalc';};
-CMD.clear=function(){return '\u0000CLEAR';};
-CMD.pwd=function(){return '/'+ST.cwd.join('/');};
-CMD.whoami=function(){return 'invitado';};
-CMD.date=function(){return new Date().toString();};
-CMD.uname=function(){return 'ChronoLab 1.0 (simulado)';};
-CMD.history=function(){return ST.hist.map(function(h,i){return (i+1)+'  '+h;}).join('\n');};
-CMD.echo=function(a){return a.join(' ');};
-CMD.ls=function(a){var p=a[0]?resolve(a[0]):ST.cwd,n=nodeAt(p);if(n===undefined)return 'ls: no existe '+(a[0]||'');if(typeof n==='string')return a[0];return Object.keys(n).map(function(k){return typeof n[k]==='object'?k+'/':k;}).join('  ');};
-CMD.cd=function(a){var p=resolve(a[0]||'~'),n=nodeAt(p);if(n===undefined)return 'cd: no existe '+a[0];if(typeof n==='string')return 'cd: no es una carpeta';ST.cwd=p;return '';};
-CMD.cat=function(a,inp){if(!a[0])return inp!=null?inp:'Uso: cat archivo';var n=nodeAt(resolve(a[0]));if(typeof n!=='string')return 'cat: '+a[0]+': no existe o es carpeta';return n;};
-CMD.head=function(a,inp){var k=10,f=null;for(var i=0;i<a.length;i++){if(a[i]==='-n'){k=+a[i+1]||10;i++;}else f=a[i];}var t=inp;if(f){var n=nodeAt(resolve(f));if(typeof n!=='string')return 'head: '+f+': no existe';t=n;}if(t==null)return 'Uso: head [-n N] archivo';return t.split('\n').slice(0,k).join('\n');};
-CMD.wc=function(a,inp){var t=inp;if(a[0]){var n=nodeAt(resolve(a[0]));if(typeof n!=='string')return 'wc: '+a[0]+': no existe';t=n;}if(t==null)return 'Uso: wc archivo';var w=t.trim()?t.trim().split(/\s+/).length:0;return t.split('\n').length+' lineas  '+w+' palabras  '+t.length+' caracteres';};
-CMD.grep=function(a,inp){var ci=false,nn=false,r=[];a.forEach(function(x){if(x==='-i')ci=true;else if(x==='-n')nn=true;else r.push(x);});var pat=r[0];if(!pat)return 'Uso: grep [-i] [-n] patron [archivo]';var t;if(r[1]){var f=nodeAt(resolve(r[1]));if(typeof f!=='string')return 'grep: '+r[1]+': no existe o es carpeta';t=f;}else if(inp!=null){t=inp;}else return 'Uso: grep patron archivo';var p=ci?pat.toLowerCase():pat,o=[];t.split('\n').forEach(function(l,k){if((ci?l.toLowerCase():l).indexOf(p)>-1)o.push((nn?(k+1)+':':'')+l);});return o.join('\n');};
-CMD.man=function(a){if(!a[0])return 'Uso: man comando';return MAN[a[0]]||('No hay manual para '+a[0]+'. Prueba help.');};
-CMD.ping=function(a){var h=a[0];if(!h)return 'Uso: ping host';var o='PING '+h+' (simulado)\n';for(var i=1;i<=4;i++)o+='64 bytes de '+h+': icmp_seq='+i+' ttl=57 tiempo='+(18+((h.length*7+i*5)%23))+' ms\n';return o+'--- 4 enviados, 4 recibidos (SIMULACION: no sale a la red)';};
-CMD.nslookup=function(a){if(!a[0])return 'Uso: nslookup dominio';return 'Servidor: 1.1.1.1 (simulado)\nNombre: '+a[0]+'\nDireccion: 203.0.113.'+(10+(a[0].length%200))+'  (rango de documentacion, no es la IP real)';};
-CMD.ipcalc=function(a){var m=(a[0]||'').split('/'),ip=ip2n(m[0]),c=+m[1];if(ip===null||m[1]===undefined||!/^\d+$/.test(m[1])||c>32)return 'Uso: ipcalc 192.168.1.10/24';var mask=c===0?0:((0xFFFFFFFF<<(32-c))>>>0),net=(ip&mask)>>>0,bc=(net|((~mask)>>>0))>>>0,h=c>=31?(c===32?1:2):Math.pow(2,32-c)-2;var priv=(ip>>>24===10)||((ip>>>20)===0xAC1)||((ip>>>16)===0xC0A8);return 'IP:        '+n2ip(ip)+'\nMascara:   '+n2ip(mask)+'\nRed:       '+n2ip(net)+'/'+c+'\nBroadcast: '+n2ip(bc)+'\nHosts:     '+h+'\nTipo:      '+(priv?'privada (RFC 1918)':'publica o especial');};
-CMD.sha256=async function(a,inp){var t=a.length?a.join(' '):inp;if(t==null||t==='')return 'Uso: sha256 texto';if(!(globalThis.crypto&&crypto.subtle))return 'sha256 no esta disponible en este WebView.';return hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)));};
-CMD.base64=function(a,inp){var d=a[0]==='-d',t=(d?a.slice(1):a).join(' ');if(!t&&inp!=null)t=inp;if(!t)return 'Uso: base64 [-d] texto';try{return d?decodeURIComponent(escape(atob(t))):btoa(unescape(encodeURIComponent(t)));}catch(e){return 'base64: entrada invalida';}};
-CMD.ataque=function(a){if(!a[0])return 'Ataques (texto educativo): '+Object.keys(ATK).join(', ')+'\nEj: ataque phishing'+AVISO;return ATK[a[0]]?ATK[a[0]]+AVISO:'No conozco ese. Opciones: '+Object.keys(ATK).join(', ');};
-async function exec(line){line=(line||'').trim();if(!line)return '';ST.hist.push(line);var segs=line.split('|'),inp=null,out='';for(var i=0;i<segs.length;i++){var t=tok(segs[i]);if(!t.length)continue;var f=Object.prototype.hasOwnProperty.call(CMD,t[0])?CMD[t[0]]:null;if(!f)return t[0]+': comando no encontrado. Escribe help.';out=await f(t.slice(1),inp);inp=String(out);}return String(out);}
-</script>
-<script id="ui">
-(function(){
-function $(i){return document.getElementById(i);}
-var out=$('out'),cmd=$('cmd'),pr=$('pr'),hi=-1;
-function prompt(){pr.textContent='invitado@lab:/'+ST.cwd.join('/')+'$';}
-function put(t){out.textContent+=t+'\n';}
-function bottom(){var p=$('term');p.scrollTop=p.scrollHeight;}
-put('Chrono Lab - terminal simulada. Escribe help.');prompt();
-cmd.addEventListener('keydown',async function(e){
- if(e.key==='ArrowUp'){if(ST.hist.length){hi=hi<0?ST.hist.length-1:Math.max(0,hi-1);cmd.value=ST.hist[hi];}e.preventDefault();return;}
- if(e.key!=='Enter')return;
- var l=cmd.value;cmd.value='';hi=-1;put(pr.textContent+' '+l);
- var r;try{r=await exec(l);}catch(x){r='Error: '+x.message;}
- if(r==='\u0000CLEAR')out.textContent='';else if(r)put(r);
- prompt();bottom();
-});
-function tab(n){$('t1').className=n===1?'on':'';$('t2').className=n===2?'on':'';$('term').className='pane'+(n===1?' on':'');$('les').className='pane'+(n===2?' on':'');if(n===1)cmd.focus();}
-$('t1').onclick=function(){tab(1);};$('t2').onclick=function(){tab(2);};
-var L=[
- {t:'Variables y texto',v:'Basico',x:'Guarda datos en variables y muestralos con console.log.',c:['let nombre = "Dani";','let anios = 14;','console.log("Hola " + nombre + ", " + anios + " anios de experiencia");']},
- {t:'Funciones: clave fuerte',v:'Basico',x:'Una clave fuerte es larga y mezcla tipos de caracteres. Prueba la funcion con distintas claves.',c:['function esFuerte(p) {','  return p.length >= 12 && /[A-Z]/.test(p) && /[0-9]/.test(p) && /[^A-Za-z0-9]/.test(p);','}','console.log(esFuerte("hola123"));','console.log(esFuerte("Soberania#Digital2026"));']},
- {t:'Arrays y filter: IPs sospechosas',v:'Intermedio',x:'Filtra intentos de acceso fallidos de una lista.',c:['const intentos = [','  {ip:"203.0.113.7", ok:false},','  {ip:"192.168.1.20", ok:true},','  {ip:"203.0.113.7", ok:false}','];','const fallidos = intentos.filter(i => !i.ok);','console.log("Fallidos:", fallidos.length);','console.log(fallidos);']},
- {t:'Hash SHA-256',v:'Intermedio',x:'Un hash identifica el contenido: si cambia una letra, cambia todo el resultado. Sirve para verificar descargas, como el SHA256SUMS de cada version.',c:['async function sha(t){','  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));','  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("");','}','console.log(await sha("CSN IA"));','console.log(await sha("CSN IA!"));']},
- {t:'Calculadora de redes (CIDR)',v:'Avanzado',x:'Convierte una IP a numero y calcula la red y el broadcast con operaciones de bits.',c:['const aNum = ip => ip.split(".").reduce((a,b) => a*256 + (+b), 0);','const aIp = n => [n>>>24, (n>>>16)&255, (n>>>8)&255, n&255].join(".");','function red(ip, c){','  const m = c === 0 ? 0 : (0xFFFFFFFF << (32-c)) >>> 0;','  const r = (aNum(ip) & m) >>> 0;','  return {red: aIp(r), broadcast: aIp((r | (~m >>> 0)) >>> 0)};','}','console.log(red("192.168.1.130", 26));']},
- {t:'Detector de fuerza bruta',v:'Avanzado',x:'Cuenta fallos por IP en un log y marca las que superan un umbral.',c:['const log = `Failed from 203.0.113.7','Failed from 203.0.113.7','Failed from 198.51.100.9','Failed from 203.0.113.7`;','const n = {};','for (const l of log.split("\\n")) { const ip = l.split(" ").pop(); n[ip] = (n[ip]||0) + 1; }','for (const ip in n) console.log(ip, n[ip], n[ip] >= 3 ? "BLOQUEAR" : "ok");']}
+:root{--bg:#0b1220;--panel:#0f1a2e;--line:#1d2a44;--txt:#e6edf7;--dim:#8a99b3;--blue:#2563eb;--green:#86efac;--cyan:#7dd3fc;--red:#fca5a5;--amber:#fcd34d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--txt);font-family:Roboto,system-ui,-apple-system,Segoe UI,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:#0a111f}
+header h1{font-size:19px;margin:0;font-weight:700;white-space:nowrap}
+.stat{flex:1;min-width:0}
+.stat .r{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)}
+.stat .r b{color:var(--cyan);font-weight:600}
+#bar{height:5px;background:var(--line);border-radius:3px;margin-top:4px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2563eb,#22d3ee);transition:width .4s}
+#close{width:44px;height:40px;border-radius:10px;border:0;background:#243252;color:#fff;font-size:22px;line-height:1}
+nav{display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)}
+nav button{flex:1;padding:11px 6px;border-radius:10px;border:1px solid var(--line);background:#0e1730;color:#cbd5e8;font-size:14.5px}
+nav button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+main{flex:1;min-height:0;position:relative}
+section{position:absolute;inset:0;display:flex;flex-direction:column}
+section[hidden]{display:none}
+/* terminal */
+#screen{flex:1;min-height:0;overflow-y:auto;padding:14px 16px;font-family:"JetBrains Mono","Roboto Mono",ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.5;-webkit-overflow-scrolling:touch}
+.ln{white-space:pre-wrap;word-break:break-word;color:var(--green)}
+.ln.err{color:var(--red)}.ln.dim{color:var(--dim)}
+.ln.cmdecho{color:var(--txt)}.ps{color:var(--cyan)}
+.ln mark{background:#7c2d12;color:#fed7aa;border-radius:3px;padding:0 1px}
+#cmdform{display:flex;align-items:center}
+#ps1{color:var(--cyan);white-space:pre}
+#cmd{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--txt);font:inherit;caret-color:#fff;padding:0}
+#cmd::placeholder{color:#5a6a86}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;border-top:1px solid var(--line);background:#0a111f;scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#0e1730;color:#bcd0f0;border-radius:999px;padding:8px 13px;font:13px "JetBrains Mono",ui-monospace,monospace;white-space:nowrap}
+.chip.key{background:#1b2a4d;color:#fff}
+/* paneles */
+.pane{flex:1;min-height:0;overflow-y:auto;padding:14px 16px 28px}
+.sub{color:var(--dim);font-size:13px;margin:0 0 12px}
+.card{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;color:var(--txt);font:inherit}
+.card.done{border-color:#166534;background:#0d2018}
+.card.static{cursor:default}
+.ct{font-size:15.5px;font-weight:600}
+.cs{margin-top:8px;display:flex;gap:8px;align-items:center}
+.lvl{font-size:11.5px;padding:3px 9px;border-radius:999px;background:#1b2a4d;color:#9db7e8}
+.l-Básico{background:#12361f;color:#86efac}.l-Intermedio{background:#3a2f0b;color:#fcd34d}.l-Avanzado{background:#3b1420;color:#fda4af}
+.xpb{font-size:12px;color:var(--cyan)}
+.hint{margin-top:8px;font-size:13.5px;color:var(--dim);line-height:1.45}
+.btn{border:0;border-radius:10px;padding:11px 14px;font-size:14.5px;color:#fff;background:var(--blue)}
+.btn.sec{background:#243252}.btn.ok{background:#15803d}.btn.warn{background:#92400e}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.back{background:none;border:0;color:var(--cyan);font-size:14.5px;padding:0 0 10px}
+#etitle{font-size:19px;margin:0 0 4px}
+#eteoria{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.55;color:#cfdaee;margin:10px 0}
+#eteoria code{background:#16233f;padding:1px 5px;border-radius:4px;color:#93c5fd;font-size:13px}
+#code{width:100%;min-height:230px;background:#070d19;border:1px solid var(--line);border-radius:12px;color:#d6e4ff;padding:12px;font:13px/1.5 "JetBrains Mono",ui-monospace,monospace;resize:vertical;outline:0;tab-size:2}
+#code:focus{border-color:var(--blue)}
+.res{background:#070d19;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:13px/1.5 ui-monospace,monospace;min-height:20px;margin-top:6px}
+.res:empty{display:none}
+.res.good{border-color:#15803d}.res.bad{border-color:#b91c1c}
+.rl{white-space:pre-wrap;word-break:break-word;color:#cbd5e8}.rl.pass{color:#86efac}.rl.fail{color:#fca5a5}.rl.sum{font-weight:700;margin-bottom:4px;color:#fff}.rl.dim{color:var(--dim)}
+#toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:#14532d;color:#dcfce7;padding:11px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;z-index:9}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Chrono Lab</h1>
+  <div class="stat"><div class="r"><b id="rank">Novato</b><span id="xp">0 XP</span></div><div id="bar"><i></i></div></div>
+  <button id="close" type="button" aria-label="Cerrar">✕</button>
+</header>
+<nav>
+  <button id="t-term" class="on" type="button">Terminal</button>
+  <button id="t-less" type="button">Lecciones JS</button>
+  <button id="t-ctf" type="button">Retos</button>
+</nav>
+<main>
+  <section id="tab-term">
+    <div id="screen">
+      <div id="out"></div>
+      <form id="cmdform" autocomplete="off"><span id="ps1"></span><input id="cmd" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="escribe help"></form>
+    </div>
+    <div id="chips"></div>
+  </section>
+
+  <section id="tab-less" hidden>
+    <div class="pane" id="lessonlist-wrap">
+      <p class="sub" id="lprog"></p>
+      <div id="lessonlist"></div>
+    </div>
+    <div class="pane" id="editor" hidden>
+      <button class="back" id="back" type="button">← Todas las lecciones</button>
+      <h2 id="etitle"></h2><div class="xpb" id="elvl"></div>
+      <div id="eteoria"></div>
+      <textarea id="code" spellcheck="false" autocapitalize="none" autocorrect="off"></textarea>
+      <div class="row">
+        <button class="btn sec" id="runbtn" type="button">▶ Ejecutar</button>
+        <button class="btn ok" id="testbtn" type="button">✔ Probar</button>
+        <button class="btn sec" id="rstbtn" type="button">Reiniciar</button>
+        <button class="btn warn" id="solbtn" type="button">Ver solución</button>
+        <button class="btn" id="nextbtn" type="button" hidden>Siguiente →</button>
+      </div>
+      <div class="res" id="res"></div>
+    </div>
+  </section>
+
+  <section id="tab-ctf" hidden>
+    <div class="pane">
+      <p class="sub" id="cprog"></p>
+      <p class="sub">Cada reto se resuelve en la terminal. Encuentra la bandera <b>CSN{...}</b> y envíala con <code>flag CSN{...}</code>.</p>
+      <div id="ctflist"></div>
+      <div class="row"><button class="btn" id="goterm" type="button">Ir a la terminal</button><button class="btn sec" id="resetp" type="button">Reiniciar progreso</button></div>
+    </div>
+  </section>
+</main>
+<div id="toast"></div>
+<script>
+/* ===== Chrono Lab: utilidades compartidas ===== */
+
+// SHA-256 sincrono y autocontenido (se inyecta tambien en el sandbox de lecciones)
+function sha256(s){
+  const rotr=(x,n)=>(x>>>n)|(x<<(32-n));
+  const P=[];
+  for(let c=2;P.length<64;c++){let ok=true;for(const p of P){if(p*p>c)break;if(c%p===0){ok=false;break}}if(ok)P.push(c)}
+  const fr=x=>Math.floor((x-Math.floor(x))*4294967296);
+  const K=P.map(p=>fr(Math.cbrt(p)));
+  let H=P.slice(0,8).map(p=>fr(Math.sqrt(p)));
+  const b=Array.from(new TextEncoder().encode(String(s)));
+  const l=b.length*8;
+  b.push(0x80);
+  while(b.length%64!==56)b.push(0);
+  const hi=Math.floor(l/4294967296),lo=l>>>0;
+  b.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);
+  const w=new Array(64);
+  for(let i=0;i<b.length;i+=64){
+    for(let t=0;t<16;t++)w[t]=(b[i+4*t]<<24)|(b[i+4*t+1]<<16)|(b[i+4*t+2]<<8)|b[i+4*t+3];
+    for(let t=16;t<64;t++){
+      const s0=rotr(w[t-15],7)^rotr(w[t-15],18)^(w[t-15]>>>3);
+      const s1=rotr(w[t-2],17)^rotr(w[t-2],19)^(w[t-2]>>>10);
+      w[t]=(w[t-16]+s0+w[t-7]+s1)|0;
+    }
+    let a=H[0],b2=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(let t=0;t<64;t++){
+      const S1=rotr(e,6)^rotr(e,11)^rotr(e,25);
+      const ch=(e&f)^(~e&g);
+      const t1=(h+S1+ch+K[t]+w[t])|0;
+      const S0=rotr(a,2)^rotr(a,13)^rotr(a,22);
+      const mj=(a&b2)^(a&c)^(b2&c);
+      const t2=(S0+mj)|0;
+      h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b2;b2=a;a=(t1+t2)|0;
+    }
+    H=[H[0]+a,H[1]+b2,H[2]+c,H[3]+d,H[4]+e,H[5]+f,H[6]+g,H[7]+h].map(x=>x|0);
+  }
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+
+// Cuerpo del Web Worker donde corre el codigo del estudiante (aislado, con timeout)
+const WORKER_BODY = [
+"const _fmt=function(v){if(typeof v==='string')return v;try{const j=JSON.stringify(v);return j===undefined?String(v):j}catch(e){return String(v)}};",
+"onmessage=function(e){",
+"  const d=e.data;const out={logs:[],tests:[],error:null,value:undefined};",
+"  console.log=function(){out.logs.push([].map.call(arguments,_fmt).join(' '))};",
+"  console.error=console.warn=console.info=console.log;",
+"  try{const v=(0,eval)(d.code);if(d.wantValue&&v!==undefined)out.value=_fmt(v)}catch(err){out.error=String(err&&err.message||err)}",
+"  if(!out.error&&d.tests){",
+"    console.log=function(){};",
+"    for(const t of d.tests){",
+"      try{const v=(0,eval)(d.code+'\\n;'+t.code);out.tests.push({ok:JSON.stringify(v)===JSON.stringify(t.expected),got:_fmt(v)})}",
+"      catch(err){out.tests.push({ok:false,got:'Error: '+(err&&err.message||err)})}",
+"    }",
+"  }",
+"  postMessage(out);",
+"};"
+].join('\n');
+
+function runSandbox(msg, timeout){
+  timeout = timeout || 3000;
+  return new Promise(resolve=>{
+    let w=null,url=null,done=false,tm=null;
+    const finish=r=>{
+      if(done)return;done=true;clearTimeout(tm);
+      try{w&&w.terminate()}catch(e){}
+      try{url&&URL.revokeObjectURL(url)}catch(e){}
+      resolve(r);
+    };
+    tm=setTimeout(()=>finish({logs:[],tests:[],error:'Tiempo agotado (¿bucle infinito?)'}),timeout);
+    try{
+      const src=sha256.toString()+'\n'+WORKER_BODY;
+      url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+      w=new Worker(url);
+      w.onmessage=e=>finish(e.data);
+      w.onerror=e=>finish({logs:[],tests:[],error:String(e.message||'error en el worker')});
+      w.postMessage(msg);
+    }catch(e){
+      finish({logs:[],tests:[],error:'Tu navegador no permite el sandbox: '+e.message});
+    }
+  });
+}
+
+// Progreso guardado en el dispositivo
+function makeStore(){
+  const KEY='chronolab.v2';
+  let d={xp:0,lessons:{},ctf:{},code:{},quiz:0,killed:false};
+  try{const raw=localStorage.getItem(KEY);if(raw)d=Object.assign(d,JSON.parse(raw))}catch(e){}
+  return {d:d,save(){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}},reset(){d.xp=0;d.lessons={};d.ctf={};d.code={};d.quiz=0;d.killed=false;this.save()}};
+}
+
+const RANKS=[[0,'Novato'],[50,'Analista'],[150,'Defensor'],[300,'Cazador'],[500,'Maestro SOC']];
+function rankOf(xp){let r=RANKS[0][1];for(const x of RANKS){if(xp>=x[0])r=x[1]}return r}
+function nextRank(xp){for(const x of RANKS){if(xp<x[0])return x}return null}
+
+/* ===== Chrono Lab: 21 lecciones de JavaScript para ciberseguridad ===== */
+const LESSONS = [
+{
+ id:1, t:'Variables y strings', lvl:'Básico', xp:10,
+ teoria:'Los <b>strings</b> se unen con <code>+</code>. En seguridad los usas todo el tiempo: mensajes de alerta, rutas, nombres de usuario. Completa la función para que devuelva el saludo exacto.',
+ starter:`// Devuelve: "Hola, <nombre>! Bienvenido a Chrono Lab"
+function saludo(nombre) {
+  // tu código aquí
+}
+console.log(saludo("Ana"));`,
+ solucion:`function saludo(nombre) {
+  return "Hola, " + nombre + "! Bienvenido a Chrono Lab";
+}
+console.log(saludo("Ana"));`,
+ tests:[
+  {code:`saludo("Ana")`, expected:"Hola, Ana! Bienvenido a Chrono Lab"},
+  {code:`saludo("Leo")`, expected:"Hola, Leo! Bienvenido a Chrono Lab"}
+ ]
+},
+{
+ id:2, t:'Condicionales: nivel de riesgo', lvl:'Básico', xp:10,
+ teoria:'Un SOC clasifica alertas por severidad. Con <code>if / else if / else</code> decide el nivel según el número de intentos fallidos: menos de 3 es <b>"bajo"</b>, de 3 a 9 es <b>"medio"</b>, 10 o más es <b>"alto"</b>.',
+ starter:`function nivelRiesgo(intentos) {
+  // devuelve "bajo", "medio" o "alto"
+}
+console.log(nivelRiesgo(5));`,
+ solucion:`function nivelRiesgo(intentos) {
+  if (intentos < 3) return "bajo";
+  if (intentos < 10) return "medio";
+  return "alto";
+}
+console.log(nivelRiesgo(5));`,
+ tests:[
+  {code:`nivelRiesgo(0)`, expected:"bajo"},{code:`nivelRiesgo(2)`, expected:"bajo"},
+  {code:`nivelRiesgo(3)`, expected:"medio"},{code:`nivelRiesgo(9)`, expected:"medio"},
+  {code:`nivelRiesgo(10)`, expected:"alto"},{code:`nivelRiesgo(50)`, expected:"alto"}
+ ]
+},
+{
+ id:3, t:'Arrays y filter: IPs sospechosas', lvl:'Intermedio', xp:20,
+ teoria:'<code>filter</code> deja solo los elementos que cumplen una condición y <code>map</code> transforma cada uno. Dada una lista de <code>{ip, fallos}</code>, devuelve solo las IPs con <b>más de 5 fallos</b>, en el mismo orden.',
+ starter:`function sospechosas(lista) {
+  // usa filter y map
+}
+console.log(sospechosas([{ip:"1.1.1.1",fallos:9},{ip:"2.2.2.2",fallos:1}]));`,
+ solucion:`function sospechosas(lista) {
+  return lista.filter(x => x.fallos > 5).map(x => x.ip);
+}
+console.log(sospechosas([{ip:"1.1.1.1",fallos:9},{ip:"2.2.2.2",fallos:1}]));`,
+ tests:[
+  {code:`sospechosas([{ip:"1.1.1.1",fallos:9},{ip:"2.2.2.2",fallos:1}])`, expected:["1.1.1.1"]},
+  {code:`sospechosas([{ip:"a",fallos:5},{ip:"b",fallos:6},{ip:"c",fallos:100}])`, expected:["b","c"]},
+  {code:`sospechosas([])`, expected:[]}
+ ]
+},
+{
+ id:4, t:'Hash SHA-256: integridad', lvl:'Intermedio', xp:20,
+ teoria:'Un hash es la huella de un dato: si cambia un solo carácter, el hash cambia por completo. Así se verifican descargas y firmas. En este sandbox ya existe <code>sha256(texto)</code> (devuelve el hash en hexadecimal). Escribe <code>verificar(texto, hashEsperado)</code> que devuelva <b>true</b> si coinciden.',
+ starter:`// sha256(texto) ya está disponible
+function verificar(texto, hashEsperado) {
+  // compara el hash real con el esperado
+}
+console.log(sha256("abc"));`,
+ solucion:`function verificar(texto, hashEsperado) {
+  return sha256(texto) === hashEsperado;
+}
+console.log(sha256("abc"));`,
+ tests:[
+  {code:`verificar("abc","ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")`, expected:true},
+  {code:`verificar("abd","ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")`, expected:false},
+  {code:`verificar("","e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")`, expected:true}
+ ]
+},
+{
+ id:5, t:'Calculadora de redes (CIDR)', lvl:'Avanzado', xp:40,
+ teoria:'Una IP son 32 bits. El prefijo <code>/26</code> dice cuántos bits son de red. La <b>máscara</b> es <code>(0xFFFFFFFF &lt;&lt; (32-p)) &gt;&gt;&gt; 0</code>; la red es <code>ip &amp; mascara</code> y el broadcast es <code>red | ~mascara</code>. Devuelve <code>{red, broadcast, hosts}</code> (hosts usables = 2^(32-p) - 2). Recuerda <code>&gt;&gt;&gt; 0</code> para volver a número sin signo.',
+ starter:`function aInt(ip) {
+  return ip.split(".").reduce((a, o) => a * 256 + Number(o), 0);
+}
+function aIp(n) {
+  return [24, 16, 8, 0].map(s => (n >>> s) & 255).join(".");
+}
+function cidr(ip, p) {
+  // devuelve {red, broadcast, hosts}
+}
+console.log(cidr("192.168.10.77", 26));`,
+ solucion:`function aInt(ip) {
+  return ip.split(".").reduce((a, o) => a * 256 + Number(o), 0);
+}
+function aIp(n) {
+  return [24, 16, 8, 0].map(s => (n >>> s) & 255).join(".");
+}
+function cidr(ip, p) {
+  const mask = p === 0 ? 0 : (0xFFFFFFFF << (32 - p)) >>> 0;
+  const red = (aInt(ip) & mask) >>> 0;
+  const bc = (red | (~mask >>> 0)) >>> 0;
+  return {red: aIp(red), broadcast: aIp(bc), hosts: Math.max(0, Math.pow(2, 32 - p) - 2)};
+}
+console.log(cidr("192.168.10.77", 26));`,
+ tests:[
+  {code:`cidr("192.168.10.77",26)`, expected:{red:"192.168.10.64",broadcast:"192.168.10.127",hosts:62}},
+  {code:`cidr("10.0.5.9",8)`, expected:{red:"10.0.0.0",broadcast:"10.255.255.255",hosts:16777214}},
+  {code:`cidr("172.16.33.4",20)`, expected:{red:"172.16.32.0",broadcast:"172.16.47.255",hosts:4094}}
+ ]
+},
+{
+ id:6, t:'Detector de fuerza bruta', lvl:'Avanzado', xp:40,
+ teoria:'Un ataque de fuerza bruta se ve como muchos fallos de la misma IP en poco tiempo. Recibes eventos <code>{t, ip, ok}</code> (t en segundos, ordenados). Devuelve, ordenadas alfabéticamente, las IPs con <b>al menos <code>umbral</code> fallos dentro de una ventana de <code>ventana</code> segundos</b> (diferencia &lt;= ventana). Ignora los eventos con ok:true.',
+ starter:`function detectar(eventos, ventana, umbral) {
+  // agrupa los tiempos de fallo por IP y revisa ventanas deslizantes
+}
+console.log(detectar([{t:0,ip:"1.1.1.1",ok:false}], 10, 3));`,
+ solucion:`function detectar(eventos, ventana, umbral) {
+  const porIp = {};
+  for (const e of eventos) {
+    if (!e.ok) (porIp[e.ip] = porIp[e.ip] || []).push(e.t);
+  }
+  const res = [];
+  for (const ip in porIp) {
+    const ts = porIp[ip].sort((a, b) => a - b);
+    for (let i = 0; i + umbral - 1 < ts.length; i++) {
+      if (ts[i + umbral - 1] - ts[i] <= ventana) { res.push(ip); break; }
+    }
+  }
+  return res.sort();
+}
+console.log(detectar([{t:0,ip:"1.1.1.1",ok:false}], 10, 3));`,
+ tests:[
+  {code:`detectar([{t:0,ip:"1.1.1.1",ok:false},{t:2,ip:"1.1.1.1",ok:false},{t:4,ip:"1.1.1.1",ok:false},{t:100,ip:"2.2.2.2",ok:false},{t:200,ip:"2.2.2.2",ok:false},{t:300,ip:"2.2.2.2",ok:false}],10,3)`, expected:["1.1.1.1"]},
+  {code:`detectar([{t:0,ip:"3.3.3.3",ok:true},{t:1,ip:"3.3.3.3",ok:true},{t:2,ip:"3.3.3.3",ok:true}],10,3)`, expected:[]},
+  {code:`detectar([{t:0,ip:"b",ok:false},{t:10,ip:"b",ok:false},{t:1,ip:"a",ok:false},{t:2,ip:"a",ok:false}],10,2)`, expected:["a","b"]}
+ ]
+},
+{
+ id:7, t:'Regex: extraer IPs de un log', lvl:'Intermedio', xp:20,
+ teoria:'Las <b>expresiones regulares</b> encuentran patrones en texto. <code>\\d{1,3}</code> son 1 a 3 dígitos; <code>(\\.\\d{1,3}){3}</code> repite punto+dígitos tres veces. Con la bandera <code>g</code>, <code>texto.match(regex)</code> devuelve todas las coincidencias (o <code>null</code> si no hay). Devuelve siempre un array.',
+ starter:`function extraerIPs(texto) {
+  // devuelve un array con todas las IPs encontradas
+}
+console.log(extraerIPs("Failed from 10.0.0.5 and 8.8.8.8"));`,
+ solucion:`function extraerIPs(texto) {
+  return texto.match(/\\b\\d{1,3}(\\.\\d{1,3}){3}\\b/g) || [];
+}
+console.log(extraerIPs("Failed from 10.0.0.5 and 8.8.8.8"));`,
+ tests:[
+  {code:`extraerIPs("Failed from 10.0.0.5 and 8.8.8.8")`, expected:["10.0.0.5","8.8.8.8"]},
+  {code:`extraerIPs("nada que ver aqui")`, expected:[]},
+  {code:`extraerIPs("src=192.168.1.20 dst=172.16.0.1 port=22")`, expected:["192.168.1.20","172.16.0.1"]}
+ ]
+},
+{
+ id:8, t:'Validar una IPv4', lvl:'Básico', xp:10,
+ teoria:'Validar entradas es la primera defensa. Una IPv4 válida tiene <b>4 números</b> separados por puntos, cada uno de 0 a 255 y <b>sin ceros a la izquierda</b> ("01" es inválido). Pistas: <code>split(".")</code>, <code>every</code> y una regex para el formato.',
+ starter:`function esIPv4(s) {
+  // true o false
+}
+console.log(esIPv4("192.168.1.1"));`,
+ solucion:`function esIPv4(s) {
+  const p = s.split(".");
+  return p.length === 4 && p.every(o => /^(0|[1-9]\\d{0,2})$/.test(o) && Number(o) <= 255);
+}
+console.log(esIPv4("192.168.1.1"));`,
+ tests:[
+  {code:`esIPv4("192.168.1.1")`, expected:true},{code:`esIPv4("0.0.0.0")`, expected:true},
+  {code:`esIPv4("256.1.1.1")`, expected:false},{code:`esIPv4("1.2.3")`, expected:false},
+  {code:`esIPv4("01.2.3.4")`, expected:false},{code:`esIPv4("a.b.c.d")`, expected:false}
+ ]
+},
+{
+ id:9, t:'Contar y ordenar: Top de IPs', lvl:'Intermedio', xp:20,
+ teoria:'Lo que en la terminal haces con <code>sort | uniq -c | sort -rn | head</code>, aquí lo haces con un <code>Map</code>. Devuelve las <b>n IPs más frecuentes</b> como <code>[ip, veces]</code>, de mayor a menor; en empate, orden alfabético.',
+ starter:`function topIPs(lista, n) {
+  // cuenta con un Map y ordena
+}
+console.log(topIPs(["a","b","a","c","b","a"], 2));`,
+ solucion:`function topIPs(lista, n) {
+  const m = new Map();
+  for (const ip of lista) m.set(ip, (m.get(ip) || 0) + 1);
+  return [...m.entries()]
+    .sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1))
+    .slice(0, n);
+}
+console.log(topIPs(["a","b","a","c","b","a"], 2));`,
+ tests:[
+  {code:`topIPs(["a","b","a","c","b","a"],2)`, expected:[["a",3],["b",2]]},
+  {code:`topIPs(["z","y"],2)`, expected:[["y",1],["z",1]]},
+  {code:`topIPs([],3)`, expected:[]}
+ ]
+},
+{
+ id:10, t:'Cifrado César', lvl:'Básico', xp:10,
+ teoria:'El César desplaza cada letra <code>n</code> posiciones del alfabeto. Es un cifrado <b>muy débil</b> (se rompe probando 25 claves), pero enseña <code>charCodeAt</code> y <code>String.fromCharCode</code>. Respeta mayúsculas/minúsculas, deja intactos los símbolos y acepta <code>n</code> negativo.',
+ starter:`function cesar(texto, n) {
+  // desplaza solo letras A-Z y a-z
+}
+console.log(cesar("Hola, Mundo!", 3));`,
+ solucion:`function cesar(texto, n) {
+  return texto.replace(/[a-z]/gi, c => {
+    const base = c <= "Z" ? 65 : 97;
+    return String.fromCharCode(((c.charCodeAt(0) - base + n) % 26 + 26) % 26 + base);
+  });
+}
+console.log(cesar("Hola, Mundo!", 3));`,
+ tests:[
+  {code:`cesar("Hola, Mundo!",3)`, expected:"Krod, Pxqgr!"},
+  {code:`cesar("Krod, Pxqgr!",-3)`, expected:"Hola, Mundo!"},
+  {code:`cesar("xyz",3)`, expected:"abc"}
+ ]
+},
+{
+ id:11, t:'Fuerza de contraseñas', lvl:'Intermedio', xp:20,
+ teoria:'Puntúa de 0 a 4 sumando un punto por cada criterio: (1) 12 o más caracteres, (2) tiene minúsculas <b>y</b> mayúsculas, (3) tiene un dígito, (4) tiene un símbolo (cualquier carácter que no sea letra ASCII ni dígito).',
+ starter:`function fuerza(pw) {
+  // devuelve un número de 0 a 4
+}
+console.log(fuerza("Abcdef1!"));`,
+ solucion:`function fuerza(pw) {
+  let s = 0;
+  if (pw.length >= 12) s++;
+  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) s++;
+  if (/\\d/.test(pw)) s++;
+  if (/[^A-Za-z0-9]/.test(pw)) s++;
+  return s;
+}
+console.log(fuerza("Abcdef1!"));`,
+ tests:[
+  {code:`fuerza("abc")`, expected:0},{code:`fuerza("Abcdef1")`, expected:2},
+  {code:`fuerza("Abcdef1!")`, expected:3},{code:`fuerza("Abcdefghij1!")`, expected:4},
+  {code:`fuerza("contrasenasegura1234")`, expected:2}
+ ]
+},
+{
+ id:12, t:'Analizar URLs', lvl:'Intermedio', xp:20,
+ teoria:'Muchos ataques (open redirect, phishing) viven en la URL. La clase <code>URL</code> la descompone: <code>u.hostname</code>, <code>u.pathname</code> y <code>u.searchParams</code>. Devuelve <code>{host, ruta, params}</code> donde params es un objeto (<code>Object.fromEntries</code>).',
+ starter:`function parseURL(url) {
+  // devuelve {host, ruta, params}
+}
+console.log(parseURL("https://ejemplo.com/login?user=ana"));`,
+ solucion:`function parseURL(url) {
+  const u = new URL(url);
+  return {host: u.hostname, ruta: u.pathname, params: Object.fromEntries(u.searchParams)};
+}
+console.log(parseURL("https://ejemplo.com/login?user=ana"));`,
+ tests:[
+  {code:`parseURL("https://ejemplo.com/login?user=ana&next=/home")`, expected:{host:"ejemplo.com",ruta:"/login",params:{user:"ana",next:"/home"}}},
+  {code:`parseURL("https://ejemplo.com/")`, expected:{host:"ejemplo.com",ruta:"/",params:{}}},
+  {code:`parseURL("http://a.com:8080/x?q=1")`, expected:{host:"a.com",ruta:"/x",params:{q:"1"}}}
+ ]
+},
+{
+ id:13, t:'Escapar HTML (anti-XSS)', lvl:'Intermedio', xp:20,
+ teoria:'XSS ocurre cuando el texto del usuario se pinta como HTML. La defensa básica es <b>escapar</b> los caracteres especiales: <code>&amp;</code> → <code>&amp;amp;</code>, <code>&lt;</code> → <code>&amp;lt;</code>, <code>&gt;</code> → <code>&amp;gt;</code>, <code>"</code> → <code>&amp;quot;</code> y <code>\'</code> → <code>&amp;#39;</code>.',
+ starter:`function escaparHTML(s) {
+  // reemplaza & < > " ' por sus entidades
+}
+console.log(escaparHTML("<b>hola</b>"));`,
+ solucion:`function escaparHTML(s) {
+  const m = {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"};
+  return s.replace(/[&<>"']/g, c => m[c]);
+}
+console.log(escaparHTML("<b>hola</b>"));`,
+ tests:[
+  {code:`escaparHTML("<script>alert('x')<\/script>")`, expected:"&lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt;"},
+  {code:`escaparHTML('a & "b"')`, expected:"a &amp; &quot;b&quot;"},
+  {code:`escaparHTML("texto normal")`, expected:"texto normal"}
+ ]
+},
+{
+ id:14, t:'Binario: IP a bits', lvl:'Básico', xp:10,
+ teoria:'Para entender máscaras hay que ver los bits. <code>Number(x).toString(2)</code> da el binario y <code>padStart(8,"0")</code> lo completa a 8 dígitos. Convierte cada octeto y únelos con puntos.',
+ starter:`function aBinario(ip) {
+  // "192.168.1.1" -> "11000000.10101000.00000001.00000001"
+}
+console.log(aBinario("192.168.1.1"));`,
+ solucion:`function aBinario(ip) {
+  return ip.split(".").map(o => Number(o).toString(2).padStart(8, "0")).join(".");
+}
+console.log(aBinario("192.168.1.1"));`,
+ tests:[
+  {code:`aBinario("192.168.1.1")`, expected:"11000000.10101000.00000001.00000001"},
+  {code:`aBinario("255.255.255.0")`, expected:"11111111.11111111.11111111.00000000"},
+  {code:`aBinario("10.0.0.5")`, expected:"00001010.00000000.00000000.00000101"}
+ ]
+},
+{
+ id:15, t:'Decodificar un JWT', lvl:'Avanzado', xp:40,
+ teoria:'Un JWT son 3 partes en base64url separadas por puntos: <code>cabecera.carga.firma</code>. La carga <b>no está cifrada</b>, solo codificada: cualquiera puede leerla. Cambia <code>-</code> por <code>+</code> y <code>_</code> por <code>/</code>, usa <code>atob</code> y <code>JSON.parse</code>. Devuelve la carga como objeto.',
+ starter:`function decodificarJWT(token) {
+  // devuelve el payload como objeto
+}
+console.log(decodificarJWT("eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbmEifQ.x"));`,
+ solucion:`function decodificarJWT(token) {
+  const p = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+  return JSON.parse(atob(p));
+}
+console.log(decodificarJWT("eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbmEifQ.x"));`,
+ tests:[
+  {code:`decodificarJWT("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbmEiLCJyb2wiOiJhZG1pbiJ9.firma")`, expected:{sub:"ana",rol:"admin"}},
+  {code:`decodificarJWT("eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbmEifQ.x").sub`, expected:"ana"}
+ ]
+},
+{
+ id:16, t:'Limitador de peticiones (rate limit)', lvl:'Avanzado', xp:40,
+ teoria:'Los limitadores frenan abusos y fuerza bruta. Crea <code>crearLimitador(max, ventana)</code> que devuelve una función <code>permitir(t)</code> (t en ms). Permite una petición si en los últimos <code>ventana</code> ms (t - x &lt; ventana) hubo menos de <code>max</code> permitidas. Esto es una <b>ventana deslizante</b> y usa closures.',
+ starter:`function crearLimitador(max, ventana) {
+  // guarda los tiempos permitidos en una variable de la closure
+  return function (t) {
+    // true si se permite, false si se bloquea
+  };
+}
+const l = crearLimitador(2, 1000);
+console.log(l(0), l(10), l(20));`,
+ solucion:`function crearLimitador(max, ventana) {
+  let ts = [];
+  return function (t) {
+    ts = ts.filter(x => t - x < ventana);
+    if (ts.length < max) { ts.push(t); return true; }
+    return false;
+  };
+}
+const l = crearLimitador(2, 1000);
+console.log(l(0), l(10), l(20));`,
+ tests:[
+  {code:`(()=>{const l=crearLimitador(2,1000);return [l(0),l(10),l(20),l(1000),l(1010)]})()`, expected:[true,true,false,true,true]},
+  {code:`(()=>{const l=crearLimitador(1,100);return [l(0),l(50),l(100)]})()`, expected:[true,false,true]}
+ ]
+},
+{
+ id:17, t:'Detector de escaneo de puertos', lvl:'Avanzado', xp:40,
+ teoria:'Un escáner toca <b>muchos puertos distintos</b> de un mismo destino. Recibes conexiones <code>{ip, puerto}</code>. Devuelve, ordenadas, las IPs que probaron al menos <code>umbral</code> puertos <b>distintos</b>. Un <code>Set</code> elimina repetidos.',
+ starter:`function detectarEscaneo(conexiones, umbral) {
+  // Map de ip -> Set de puertos
+}
+console.log(detectarEscaneo([{ip:"1.1.1.1",puerto:22}], 3));`,
+ solucion:`function detectarEscaneo(conexiones, umbral) {
+  const m = new Map();
+  for (const c of conexiones) {
+    if (!m.has(c.ip)) m.set(c.ip, new Set());
+    m.get(c.ip).add(c.puerto);
+  }
+  return [...m.entries()].filter(e => e[1].size >= umbral).map(e => e[0]).sort();
+}
+console.log(detectarEscaneo([{ip:"1.1.1.1",puerto:22}], 3));`,
+ tests:[
+  {code:`detectarEscaneo([{ip:"a",puerto:22},{ip:"a",puerto:80},{ip:"a",puerto:443},{ip:"b",puerto:22},{ip:"b",puerto:22},{ip:"b",puerto:22}],3)`, expected:["a"]},
+  {code:`detectarEscaneo([{ip:"x",puerto:1},{ip:"x",puerto:2},{ip:"w",puerto:1},{ip:"w",puerto:2}],2)`, expected:["w","x"]},
+  {code:`detectarEscaneo([],1)`, expected:[]}
+ ]
+},
+{
+ id:18, t:'Entropía de Shannon (dominios DGA)', lvl:'Avanzado', xp:40,
+ teoria:'El malware genera dominios aleatorios (DGA) con <b>alta entropía</b>. La fórmula es <code>H = -Σ p·log2(p)</code>, donde p es la frecuencia de cada carácter. Redondea a 2 decimales con <code>Math.round(h*100)/100</code>. "aaaa" vale 0, "abcd" vale 2.',
+ starter:`function entropia(s) {
+  // cuenta caracteres y aplica la fórmula
+}
+console.log(entropia("abcd"));`,
+ solucion:`function entropia(s) {
+  const f = {};
+  for (const c of s) f[c] = (f[c] || 0) + 1;
+  let h = 0;
+  for (const c in f) {
+    const p = f[c] / s.length;
+    h -= p * Math.log2(p);
+  }
+  return Math.round(h * 100) / 100;
+}
+console.log(entropia("abcd"));`,
+ tests:[
+  {code:`entropia("aaaa")`, expected:0},{code:`entropia("aabb")`, expected:1},
+  {code:`entropia("abcd")`, expected:2},{code:`entropia("abcdefgh")`, expected:3}
+ ]
+},
+{
+ id:19, t:'Agrupar logs por severidad', lvl:'Intermedio', xp:20,
+ teoria:'Con <code>reduce</code> construyes un objeto contador. Cada línea empieza con el nivel entre corchetes, por ejemplo <code>"[ERROR] disco lleno"</code>. Devuelve un objeto como <code>{INFO: 2, ERROR: 1}</code> e ignora las líneas sin nivel.',
+ starter:`function agruparPorNivel(logs) {
+  // reduce + regex /^\\[(\\w+)\\]/
+}
+console.log(agruparPorNivel(["[INFO] a", "[ERROR] b"]));`,
+ solucion:`function agruparPorNivel(logs) {
+  return logs.reduce((acc, l) => {
+    const m = l.match(/^\\[(\\w+)\\]/);
+    if (m) acc[m[1]] = (acc[m[1]] || 0) + 1;
+    return acc;
+  }, {});
+}
+console.log(agruparPorNivel(["[INFO] a", "[ERROR] b"]));`,
+ tests:[
+  {code:`agruparPorNivel(["[INFO] a","[ERROR] b","[INFO] c","sin nivel"])`, expected:{INFO:2,ERROR:1}},
+  {code:`agruparPorNivel([])`, expected:{}},
+  {code:`agruparPorNivel(["[WARN] x","[WARN] y","[WARN] z"])`, expected:{WARN:3}}
+ ]
+},
+{
+ id:20, t:'Lista de bloqueo con CIDR', lvl:'Avanzado', xp:40,
+ teoria:'Un firewall bloquea rangos completos como <code>"10.0.0.0/8"</code>. Una IP está dentro si <code>(ip &amp; máscara) === (red &amp; máscara)</code>. Escribe <code>bloqueada(ip, reglas)</code>: true si la IP cae en <b>alguna</b> regla (<code>some</code>). Cuidado con el prefijo 0 y con volver a número sin signo con <code>&gt;&gt;&gt; 0</code>.',
+ starter:`function aInt(ip) {
+  return ip.split(".").reduce((a, o) => a * 256 + Number(o), 0);
+}
+function bloqueada(ip, reglas) {
+  // true si la ip pertenece a alguna regla CIDR
+}
+console.log(bloqueada("10.2.3.4", ["10.0.0.0/8"]));`,
+ solucion:`function aInt(ip) {
+  return ip.split(".").reduce((a, o) => a * 256 + Number(o), 0);
+}
+function bloqueada(ip, reglas) {
+  const n = aInt(ip);
+  return reglas.some(r => {
+    const [red, p] = r.split("/");
+    const m = Number(p) === 0 ? 0 : (0xFFFFFFFF << (32 - Number(p))) >>> 0;
+    return ((n & m) >>> 0) === ((aInt(red) & m) >>> 0);
+  });
+}
+console.log(bloqueada("10.2.3.4", ["10.0.0.0/8"]));`,
+ tests:[
+  {code:`bloqueada("10.2.3.4",["192.168.0.0/16","10.0.0.0/8"])`, expected:true},
+  {code:`bloqueada("8.8.8.8",["192.168.0.0/16","10.0.0.0/8"])`, expected:false},
+  {code:`bloqueada("192.168.5.5",["192.168.5.0/24"])`, expected:true},
+  {code:`bloqueada("192.168.6.5",["192.168.5.0/24"])`, expected:false},
+  {code:`bloqueada("1.2.3.4",["1.2.3.4/32"])`, expected:true}
+ ]
+},
+{
+ id:21, t:'Detectar peticiones maliciosas (WAF básico)', lvl:'Avanzado', xp:40,
+ teoria:'Un WAF sencillo busca firmas de ataque en cada petición. Devuelve <b>true</b> si el texto contiene (sin importar mayúsculas): <code>union select</code>, <code>&lt;script</code>, <code>../</code> o <code>or 1=1</code>. Una sola regex con <code>|</code> y la bandera <code>i</code> basta. Ojo: esto es solo una capa; la defensa real es consultar con parámetros y escapar la salida.',
+ starter:`function esSospechosa(peticion) {
+  // true si coincide con alguna firma de ataque
+}
+console.log(esSospechosa("GET /index.html"));`,
+ solucion:`function esSospechosa(peticion) {
+  return /union\\s+select|<script|\\.\\.\\/|or\\s+1\\s*=\\s*1/i.test(peticion);
+}
+console.log(esSospechosa("GET /index.html"));`,
+ tests:[
+  {code:`esSospechosa("GET /?id=1 UNION SELECT user,pass FROM u")`, expected:true},
+  {code:`esSospechosa("GET /?q=<script>alert(1)<\/script>")`, expected:true},
+  {code:`esSospechosa("GET /../../etc/passwd")`, expected:true},
+  {code:`esSospechosa("GET /?id=1 OR 1=1")`, expected:true},
+  {code:`esSospechosa("GET /index.html")`, expected:false},
+  {code:`esSospechosa("GET /static/app.js")`, expected:false}
+ ]
+}
 ];
-var lst=$('lst');
-L.forEach(function(l,i){var b=document.createElement('button');b.className='les';b.appendChild(document.createTextNode((i+1)+'. '+l.t));var s=document.createElement('small');s.textContent=l.v;b.appendChild(s);b.onclick=function(){open(i);};lst.appendChild(b);});
-function open(i){$('lst').style.display='none';$('det').style.display='block';$('lt').textContent=L[i].t+' ('+L[i].v+')';$('ltx').textContent=L[i].x;$('ed').value=L[i].c.join('\n');$('lout').textContent='';}
-$('back').onclick=function(){$('det').style.display='none';$('lst').style.display='block';};
-$('run').onclick=async function(){var lines=[];var con={log:function(){lines.push(Array.prototype.map.call(arguments,function(x){return typeof x==='object'?JSON.stringify(x):String(x);}).join(' '));}};try{var AF=Object.getPrototypeOf(async function(){}).constructor;await new AF('console',$('ed').value)(con);}catch(e){lines.push('Error: '+e.message);}$('lout').textContent=lines.join('\n')||'(sin salida)';};
+
+/* ===== Chrono Lab: terminal (motor de comandos) ===== */
+function rngSeed(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pad2=n=>String(n).padStart(2,'0');
+
+function genAuthLog(){
+  const r=rngSeed(7),pick=a=>a[Math.floor(r()*a.length)],ri=(a,b)=>a+Math.floor(r()*(b-a+1));
+  const ev=[];const users=['root','admin','ubuntu','test','oracle','postgres','user','pi'];
+  const ts=s=>'Dec 04 '+pad2(3+Math.floor(s/3600))+':'+pad2(Math.floor(s%3600/60))+':'+pad2(s%60);
+  const add=(s,t)=>ev.push([s,ts(s)+' srv '+t]);
+  for(let i=0;i<72;i++){const u=pick(users);add(600+i*12+ri(0,8),'sshd['+ri(2000,2600)+']: Failed password for '+u+' from 203.0.113.66 port '+ri(30000,60000)+' ssh2')}
+  for(let i=0;i<7;i++)add(ri(100,3000),'sshd['+ri(2000,2600)+']: Failed password for ana from 198.51.100.23 port '+ri(30000,60000)+' ssh2');
+  for(let i=0;i<3;i++)add(ri(100,3000),'sshd['+ri(2000,2600)+']: Failed password for root from 192.0.2.14 port '+ri(30000,60000)+' ssh2');
+  add(300,'sshd[1990]: Accepted password for ana from 10.0.0.8 port 51022 ssh2');
+  add(2500,'sshd[2650]: Accepted password for ana from 10.0.0.8 port 51310 ssh2');
+  add(1620,'sshd[2601]: Accepted password for admin from 203.0.113.66 port 4412 ssh2');
+  add(1655,'sudo: admin : TTY=pts/0 ; PWD=/root ; USER=root ; COMMAND=/bin/cat /etc/shadow ; FLAG=CSN{fuerza_bruta_exitosa}');
+  ev.sort((a,b)=>a[0]-b[0]);
+  return ev.map(e=>e[1]).join('\n')+'\n';
+}
+function genAccessLog(){
+  const r=rngSeed(11),pick=a=>a[Math.floor(r()*a.length)],ri=(a,b)=>a+Math.floor(r()*(b-a+1));
+  const ips=['10.0.0.8','10.0.0.9','172.16.4.2','198.51.100.23','192.0.2.77'];
+  const paths=['/','/index.html','/static/app.js','/static/app.css','/login','/api/estado','/favicon.ico','/contacto'];
+  const L=[];
+  for(let i=0;i<48;i++)L.push(pick(ips)+' - - [04/Dec/2026:03:'+pad2(ri(0,59))+':'+pad2(ri(0,59))+' +0000] "GET '+pick(paths)+' HTTP/1.1" 200 '+ri(300,9000)+' "-" "Mozilla/5.0"');
+  L.sort((a,b)=>a.slice(a.indexOf('[')).localeCompare(b.slice(b.indexOf('['))));
+  const atk=[
+   '203.0.113.66 - - [04/Dec/2026:03:21:07 +0000] "GET /buscar?q=1\'+UNION+SELECT+user,pass+FROM+users-- HTTP/1.1" 200 5123 "CSN{sqli_detectada}" "sqlmap/1.7"',
+   '203.0.113.66 - - [04/Dec/2026:03:21:09 +0000] "GET /buscar?q=<script>alert(1)<\/script> HTTP/1.1" 200 811 "-" "sqlmap/1.7"',
+   '203.0.113.66 - - [04/Dec/2026:03:21:12 +0000] "GET /../../etc/passwd HTTP/1.1" 400 0 "-" "sqlmap/1.7"',
+   '203.0.113.66 - - [04/Dec/2026:03:21:15 +0000] "POST /login HTTP/1.1" 401 120 "-" "hydra/9.4"'
+  ];
+  atk.forEach((a,i)=>L.splice(10+i*9,0,a));
+  return L.join('\n')+'\n';
+}
+function caesarStr(t,n){return t.replace(/[a-z]/gi,c=>{const b=c<='Z'?65:97;return String.fromCharCode(((c.charCodeAt(0)-b+n)%26+26)%26+b)})}
+function b64enc(s){return btoa(String.fromCharCode.apply(null,new TextEncoder().encode(s)))}
+function b64dec(s){const bin=atob(s.replace(/\s+/g,''));return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))}
+function b64urlJson(o){return btoa(JSON.stringify(o)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+
+const CHALLENGES=[
+ {id:1,t:'Archivo oculto',xp:15,flag:'CSN{ls_-a_muestra_lo_oculto}',hint:'Los archivos que empiezan con punto no salen con ls normal. Prueba ls -a y luego cat.'},
+ {id:2,t:'El que sí entró',xp:25,flag:'CSN{fuerza_bruta_exitosa}',hint:'En /var/log/auth.log hay cientos de Failed. Muestra solo lo que NO los contiene: grep -v Failed.'},
+ {id:3,t:'Base64 no es cifrado',xp:20,flag:'CSN{base64_no_es_cifrado}',hint:'Lee ~/mensaje.b64 y decodifícalo: base64 -d mensaje.b64'},
+ {id:4,t:'Inyección SQL en el log',xp:25,flag:'CSN{sqli_detectada}',hint:'Busca la firma UNION SELECT sin importar mayúsculas: grep -i union /var/log/access.log'},
+ {id:5,t:'JWT al descubierto',xp:30,flag:'CSN{jwt_se_decodifica_no_se_cifra}',hint:'Hay un token en ~/token.jwt. Usa el comando jwt token.jwt y lee la carga.'},
+ {id:6,t:'Huella digital',xp:30,flag:'CSN{968d067d}',hint:'Calcula sha256 chrono. La flag es CSN{ + los 8 primeros caracteres del hash + }.'},
+ {id:7,t:'César se rompe fácil',xp:35,flag:'CSN{cesar_se_rompe_facil}',hint:'~/nota-cesar.txt está desplazado 3 letras. cat nota-cesar.txt | cesar -3'}
+];
+
+function makeFS(){
+  const F=(c)=>({type:'f',c}),D=(c)=>({type:'d',c});
+  const token=b64urlJson({alg:'HS256',typ:'JWT'})+'.'+b64urlJson({sub:'maria',rol:'usuario',iat:1764800000,flag:'CSN{jwt_se_decodifica_no_se_cifra}'})+'.firma_falsa_de_lab';
+  const root=D({
+    home:D({invitado:D({
+      'README.md':F('# Bienvenido a Chrono Lab\n\nEsto es un laboratorio de terminal. Los comandos de red marcados [REAL]\nhacen consultas de verdad desde tu navegador.\n\nPrueba:  retos   |   man ipcalc   |   neofetch\n'),
+      'notas.txt':F('Notas de la sesión:\n- Revisar /var/log/auth.log\n- Pendiente: cambiar contraseña de admin\n- Idea: usar grep + sort + uniq -c para contar IPs\n'),
+      'tareas.txt':F('1. Encontrar al atacante\n2. Bloquear su IP\n3. Reportar al equipo\n4. Dormir\n'),
+      '.secreto':F('Buen ojo, analista.\nCSN{ls_-a_muestra_lo_oculto}\n'),
+      'mensaje.b64':F(b64enc('CSN{base64_no_es_cifrado}')+'\n'),
+      'token.jwt':F(token+'\n'),
+      'nota-cesar.txt':F(caesarStr('CSN{cesar_se_rompe_facil}',3)+'\n'),
+      'ips.txt':F('10.0.0.8\n203.0.113.66\n10.0.0.9\n203.0.113.66\n198.51.100.23\n203.0.113.66\n10.0.0.8\n192.0.2.14\n'),
+      'proyectos':D({'plan.md':F('# Plan\n- Fase 1: inventario\n- Fase 2: parches\n')})
+    })}),
+    var:D({log:D({'auth.log':F(genAuthLog()),'access.log':F(genAccessLog()),'syslog':F('Dec 04 03:00:01 srv systemd[1]: Started Daily apt activities.\nDec 04 03:05:12 srv kernel: [UFW BLOCK] IN=eth0 SRC=203.0.113.66 DST=10.0.0.2 PROTO=TCP DPT=23\nDec 04 03:40:00 srv cron[311]: (root) CMD (/usr/local/bin/backup.sh)\n')})}),
+    etc:D({
+      passwd:F('root:x:0:0:root:/root:/bin/bash\ninvitado:x:1000:1000:Invitado:/home/invitado:/bin/bash\nwww-data:x:33:33::/var/www:/usr/sbin/nologin\n'),
+      hosts:F('127.0.0.1 localhost\n10.0.0.2 srv\n'),
+      motd:F('Chrono Lab — Chrono Shield Networks\n'),
+      'os-release':F('NAME="ChronoOS"\nVERSION="2.0 LTS"\n')
+    }),
+    tmp:D({}),
+    usr:D({share:D({})})
+  });
+  return root;
+}
+
+function humanTime(s){
+  if(!isFinite(s))return 'una eternidad';
+  if(s<1)return 'menos de 1 segundo';
+  const u=[['años',31557600],['días',86400],['horas',3600],['minutos',60],['segundos',1]];
+  if(s>31557600*1e9)return 'más que la edad del universo';
+  for(const [n,v] of u){if(s>=v){const x=s/v;return (x>=100?Math.round(x).toLocaleString('es'):x.toFixed(1))+' '+n}}
+  return s+' s';
+}
+function ipToInt(ip){return ip.split('.').reduce((a,o)=>a*256+Number(o),0)}
+function intToIp(n){return [24,16,8,0].map(s=>(n>>>s)&255).join('.')}
+function validIP(s){const p=s.split('.');return p.length===4&&p.every(o=>/^(0|[1-9]\d{0,2})$/.test(o)&&+o<=255)}
+
+const FORTUNES=[
+ 'Un hash no es cifrado: no se puede "descifrar", solo comparar.',
+ 'Nunca reutilices contraseñas. Un gestor de contraseñas es tu mejor amigo.',
+ 'El 2FA detiene la gran mayoría de ataques de relleno de credenciales.',
+ 'Base64 es codificación, no seguridad.',
+ 'Parchear a tiempo vence a casi cualquier exploit del año pasado.',
+ 'Si no lo registras (logs), no lo puedes investigar.',
+ 'Principio de mínimo privilegio: da solo el acceso que se necesita.',
+ 'Una contraseña larga gana a una corta y rara. Piensa en frases.',
+ 'El phishing sigue siendo la puerta de entrada número uno. Desconfía del apuro.',
+ 'Haz respaldos y pruébalos: un respaldo sin restaurar es solo una esperanza.'
+];
+
+function createTerminal(store, ui){
+  // ---------- estado ----------
+  let fs=makeFS(),cwd='/home/invitado',env={USER:'invitado',HOME:'/home/invitado',HOST:'lab',SHELL:'/bin/csh',LANG:'es_CO.UTF-8'};
+  let history=[],lastCode=0,startTime=Date.now();
+  const CMDS={};
+  class CmdError extends Error{constructor(m,c){super(m);this.code=c||1}}
+
+  // ---------- sistema de archivos ----------
+  function norm(p){
+    if(p==='~'||p.startsWith('~/'))p=env.HOME+p.slice(1);
+    if(!p.startsWith('/'))p=cwd+'/'+p;
+    const out=[];for(const s of p.split('/')){if(!s||s==='.')continue;if(s==='..')out.pop();else out.push(s)}
+    return '/'+out.join('/');
+  }
+  function get(p){let n=fs;const parts=norm(p).split('/').filter(Boolean);for(const s of parts){if(!n||n.type!=='d'||!(s in n.c))return null;n=n.c[s]}return n}
+  function parentOf(p){const a=norm(p);const i=a.lastIndexOf('/');const pp=a.slice(0,i)||'/';const n=get(pp);return {dir:n&&n.type==='d'?n:null,name:a.slice(i+1)}}
+  function readFile(p){const n=get(p);if(!n)throw new CmdError(p+': No existe el archivo o directorio');if(n.type==='d')throw new CmdError(p+': es un directorio');return n.c}
+  function prompt(){const d=cwd===env.HOME?'~':cwd;return env.USER+'@'+env.HOST+':'+d+'$ '}
+
+  // ---------- análisis de la línea ----------
+  function tokenize(line){
+    const toks=[];let cur='',has=false,glob=false,i=0;
+    const flush=()=>{if(has){toks.push({t:'w',v:cur,glob});}cur='';has=false;glob=false};
+    const expand=(name)=>name==='?'?String(lastCode):(env[name]!==undefined?env[name]:'');
+    while(i<line.length){
+      const c=line[i];
+      if(c==="'"){const j=line.indexOf("'",i+1);if(j<0)throw new CmdError('comilla simple sin cerrar');cur+=line.slice(i+1,j);has=true;i=j+1;continue}
+      if(c==='"'){let j=i+1,s='';while(j<line.length&&line[j]!=='"'){if(line[j]==='\\'&&j+1<line.length){s+=line[j+1];j+=2;continue}
+          if(line[j]==='$'){const m=/^\$(\{(\w+)\}|(\w+)|\?)/.exec(line.slice(j));if(m){s+=expand(m[2]||m[3]||'?');j+=m[0].length;continue}}
+          s+=line[j];j++}
+        if(j>=line.length)throw new CmdError('comilla doble sin cerrar');cur+=s;has=true;i=j+1;continue}
+      if(c==='\\'&&i+1<line.length){cur+=line[i+1];has=true;i+=2;continue}
+      if(c==='$'){const m=/^\$(\{(\w+)\}|(\w+)|\?)/.exec(line.slice(i));if(m){cur+=expand(m[2]||m[3]||'?');has=true;i+=m[0].length;continue}}
+      if(c==='#'&&!has){break}
+      if(c===' '||c==='\t'){flush();i++;continue}
+      if(c==='|'||c===';'||c==='&'||c==='>'){
+        flush();
+        if(c==='>'&&line[i+1]==='>'){toks.push({t:'op',v:'>>'});i+=2;continue}
+        if(c==='&'&&line[i+1]==='&'){toks.push({t:'op',v:'&&'});i+=2;continue}
+        if(c==='&'){throw new CmdError('el operador & solo se admite como &&')}
+        toks.push({t:'op',v:c});i++;continue}
+      if(c==='*'||c==='?'){glob=true}
+      cur+=c;has=true;i++;
+    }
+    flush();return toks;
+  }
+  function expandGlob(tok){
+    if(!tok.glob)return [tok.v];
+    const slash=tok.v.lastIndexOf('/'),dirp=slash>=0?tok.v.slice(0,slash+1):'',pat=tok.v.slice(slash+1);
+    const d=get(dirp||'.');if(!d||d.type!=='d')return [tok.v];
+    const re=new RegExp('^'+pat.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$');
+    const m=Object.keys(d.c).sort().filter(n=>re.test(n)&&(n[0]!=='.'||pat[0]==='.')).map(n=>dirp+n);
+    return m.length?m:[tok.v];
+  }
+
+  // ---------- ejecución ----------
+  async function runLine(line){
+    line=line.trim();if(!line)return;
+    let toks;try{toks=tokenize(line)}catch(e){ui.err('csh: '+e.message);lastCode=2;return}
+    // dividir en comandos por ; y &&
+    const groups=[];let cur=[],joiner=';';
+    for(const t of toks){if(t.t==='op'&&(t.v===';'||t.v==='&&')){groups.push({toks:cur,joiner});cur=[];joiner=t.v}else cur.push(t)}
+    groups.push({toks:cur,joiner});
+    for(const g of groups){
+      if(g.joiner==='&&'&&lastCode!==0)break;
+      if(!g.toks.length)continue;
+      await runPipeline(g.toks);
+    }
+  }
+  async function runPipeline(toks){
+    const stages=[[]];
+    for(const t of toks){if(t.t==='op'&&t.v==='|')stages.push([]);else stages[stages.length-1].push(t)}
+    let data=null;
+    for(let si=0;si<stages.length;si++){
+      const st=stages[si],last=si===stages.length-1;
+      let redir=null;const words=[];
+      for(let i=0;i<st.length;i++){
+        const t=st[i];
+        if(t.t==='op'&&(t.v==='>'||t.v==='>>')){const n=st[i+1];if(!n||n.t!=='w'){ui.err('csh: falta el archivo después de '+t.v);lastCode=2;return}redir={mode:t.v,file:n.v};i++}
+        else if(t.t==='w'){words.push(...expandGlob(t))}
+        else{ui.err('csh: error de sintaxis cerca de '+t.v);lastCode=2;return}
+      }
+      if(!words.length){ui.err('csh: error de sintaxis');lastCode=2;return}
+      const name=words[0],args=words.slice(1),cmd=CMDS[name];
+      if(!cmd){ui.err('csh: '+name+': comando no encontrado. Escribe help');lastCode=127;return}
+      const buf=[];
+      const ctx={stdin:data,last:last&&!redir,emit:s=>buf.push(s),live:(s,cls)=>ui.print(s,cls),cmd:name};
+      try{
+        const r=await cmd.f(args,ctx);
+        let out=(r===undefined||r===null)?buf.join('\n'):String(r);
+        if(r===undefined&&buf.length)out=buf.join('\n');
+        lastCode=0;
+        if(redir){
+          const {dir,name:fn}=parentOf(redir.file);
+          if(!dir||!fn){ui.err('csh: '+redir.file+': no se puede escribir ahí');lastCode=1;return}
+          const prev=dir.c[fn];if(prev&&prev.type==='d'){ui.err('csh: '+redir.file+': es un directorio');lastCode=1;return}
+          const txt=out===''?'':out+(out.endsWith('\n')?'':'\n');
+          dir.c[fn]={type:'f',c:redir.mode==='>>'&&prev?prev.c+txt:txt};
+          data='';
+        }else data=out;
+      }catch(e){
+        if(!(e instanceof CmdError)||e.message)ui.err(name+': '+(e instanceof CmdError?e.message:'error interno: '+e.message));
+        lastCode=e instanceof CmdError?e.code:1;return;
+      }
+    }
+    if(data){ui.print(data.replace(/\n$/,''),null,true)}
+  }
+
+  // ---------- registro de comandos ----------
+  function def(name,cat,d,usage,ex,f,real){CMDS[name]={cat,d,usage,ex,f,real:!!real}}
+  const stripMarks=s=>s.replace(/[\u0001\u0002]/g,'');
+  const textIn=(args,ctx,n)=>{ // texto desde stdin o desde archivos
+    const rest=args.filter(a=>!a.startsWith('-')||a==='-');
+    if(ctx.stdin!==null&&ctx.stdin!==undefined&&!rest.length)return stripMarks(ctx.stdin);
+    if(!rest.length)throw new CmdError('falta un archivo (o usa una tubería con |)');
+    return rest.map(readFile).join('');
+  };
+  const lines=s=>{const a=s.split('\n');if(a.length&&a[a.length-1]==='')a.pop();return a};
+  const flagsOf=(args)=>{const f={},rest=[];for(const a of args){if(/^-[a-zA-Z]+$/.test(a)){for(const c of a.slice(1))f[c]=true}else rest.push(a)}return {f,rest}};
+  async function digest(alg,str){
+    const buf=await crypto.subtle.digest(alg,new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  const strOrFile=(a,ctx)=>{
+    if(a&&a.length){const s=a.join(' ');const n=get(a[0]);if(a.length===1&&n&&n.type==='f')return n.c.replace(/\n$/,'');return s}
+    if(ctx.stdin!==null&&ctx.stdin!==undefined)return stripMarks(ctx.stdin).replace(/\n$/,'');
+    throw new CmdError('falta el texto (o usa una tubería con |)');
+  };
+
+  // ----- Archivos -----
+  def('pwd','Archivos','Muestra el directorio actual','pwd','pwd',()=>cwd);
+  def('ls','Archivos','Lista archivos','ls [-a] [-l] [ruta...]','ls -la /var/log',(args)=>{
+    const {f,rest}=flagsOf(args);const paths=rest.length?rest:['.'];const out=[];
+    const fmt=(n,names)=>{
+      if(!f.l)return names.map(x=>(n.c[x]&&n.c[x].type==='d')?x+'/':x).join('  ');
+      return names.map(x=>{const c=n.c[x];const dir=!c||c.type==='d';const size=c&&c.type==='f'?c.c.length:4096;
+        return (dir?'drwxr-xr-x':'-rw-r--r--')+' 1 '+env.USER+' '+env.USER+' '+String(size).padStart(6)+' dic  4 03:00 '+x+(dir?'/':'')}).join('\n')};
+    const files=[];
+    for(const p of paths){const n=get(p);if(!n)throw new CmdError('no se puede acceder a '+p+': no existe');
+      if(n.type==='f'){files.push(p);continue}
+      let names=Object.keys(n.c).sort();if(!f.a)names=names.filter(x=>x[0]!=='.');if(f.a)names=['.','..',...names];
+      out.push((paths.length>1?p+':\n':'')+fmt(n,names))}
+    if(files.length)out.unshift(files.join(f.l?'\n':'  '));
+    return out.join('\n\n')});
+  def('cd','Archivos','Cambia de directorio','cd [ruta]','cd /var/log',(args)=>{const p=args[0]||'~';const n=get(p);if(!n)throw new CmdError(p+': no existe');if(n.type!=='d')throw new CmdError(p+': no es un directorio');cwd=norm(p);return ''});
+  def('cat','Archivos','Muestra el contenido de archivos','cat archivo...','cat notas.txt',(args,ctx)=>textIn(args,ctx));
+  def('head','Archivos','Primeras líneas (por defecto 10)','head [-n N] [archivo]','head -n 3 /var/log/auth.log',(args,ctx)=>{
+    let n=10;const a=[];for(let i=0;i<args.length;i++){if(args[i]==='-n'){n=+args[++i]}else if(/^-\d+$/.test(args[i]))n=+args[i].slice(1);else a.push(args[i])}
+    return lines(textIn(a,ctx)).slice(0,n).join('\n')});
+  def('tail','Archivos','Últimas líneas (por defecto 10)','tail [-n N] [archivo]','tail -n 5 /var/log/auth.log',(args,ctx)=>{
+    let n=10;const a=[];for(let i=0;i<args.length;i++){if(args[i]==='-n'){n=+args[++i]}else if(/^-\d+$/.test(args[i]))n=+args[i].slice(1);else a.push(args[i])}
+    return lines(textIn(a,ctx)).slice(-n).join('\n')});
+  def('touch','Archivos','Crea un archivo vacío','touch archivo','touch prueba.txt',(args)=>{for(const p of args){const {dir,name}=parentOf(p);if(!dir)throw new CmdError(p+': ruta inválida');if(!dir.c[name])dir.c[name]={type:'f',c:''}}return ''});
+  def('mkdir','Archivos','Crea directorios','mkdir [-p] dir','mkdir informes',(args)=>{const {rest}=flagsOf(args);for(const p of rest){const {dir,name}=parentOf(p);if(!dir)throw new CmdError(p+': ruta inválida');if(dir.c[name])throw new CmdError(p+': ya existe');dir.c[name]={type:'d',c:{}}}return ''});
+  def('rm','Archivos','Borra archivos o carpetas (-r)','rm [-r] ruta','rm -r informes',(args)=>{const {f,rest}=flagsOf(args);for(const p of rest){
+      if(norm(p)==='/')throw new CmdError('buen intento. No voy a borrar la raíz, ni siquiera en un lab 😉');
+      const n=get(p);if(!n)throw new CmdError(p+': no existe');if(n.type==='d'&&!f.r)throw new CmdError(p+': es un directorio (usa -r)');
+      const {dir,name}=parentOf(p);delete dir.c[name]}return ''});
+  def('cp','Archivos','Copia un archivo','cp origen destino','cp notas.txt copia.txt',(args)=>{if(args.length<2)throw new CmdError('uso: cp origen destino');const c=readFile(args[0]);let {dir,name}=parentOf(args[1]);const dn=get(args[1]);if(dn&&dn.type==='d'){dir=dn;name=norm(args[0]).split('/').pop()}if(!dir)throw new CmdError('destino inválido');dir.c[name]={type:'f',c};return ''});
+  def('mv','Archivos','Mueve o renombra','mv origen destino','mv a.txt b.txt',(args)=>{if(args.length<2)throw new CmdError('uso: mv origen destino');const n=get(args[0]);if(!n)throw new CmdError(args[0]+': no existe');let {dir,name}=parentOf(args[1]);const dn=get(args[1]);if(dn&&dn.type==='d'){dir=dn;name=norm(args[0]).split('/').pop()}if(!dir)throw new CmdError('destino inválido');const o=parentOf(args[0]);delete o.dir.c[o.name];dir.c[name]=n;return ''});
+  def('find','Archivos','Busca archivos por nombre','find [ruta] [-name patrón]','find / -name "*.log"',(args)=>{
+    let start='.',pat=null;for(let i=0;i<args.length;i++){if(args[i]==='-name')pat=args[++i];else start=args[i]}
+    const re=pat?new RegExp('^'+pat.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$'):null;
+    const n=get(start);if(!n)throw new CmdError(start+': no existe');const out=[];const base=norm(start);
+    (function w(nd,p){if(!re||re.test(p.split('/').pop()||'/'))out.push(p);if(nd.type==='d')for(const k of Object.keys(nd.c).sort())w(nd.c[k],(p==='/'?'':p)+'/'+k)})(n,base);
+    return out.join('\n')});
+  def('tree','Archivos','Muestra el árbol de carpetas','tree [ruta]','tree ~',(args)=>{
+    const n=get(args[0]||'.');if(!n)throw new CmdError('no existe');const out=[norm(args[0]||'.')];
+    (function w(nd,pre){const ks=Object.keys(nd.c).sort();ks.forEach((k,i)=>{const l=i===ks.length-1;out.push(pre+(l?'└── ':'├── ')+k+(nd.c[k].type==='d'?'/':''));if(nd.c[k].type==='d')w(nd.c[k],pre+(l?'    ':'│   '))})})(n,'');
+    return out.join('\n')});
+  def('stat','Archivos','Información de un archivo','stat archivo','stat notas.txt',(args)=>{const p=args[0];if(!p)throw new CmdError('falta archivo');const n=get(p);if(!n)throw new CmdError(p+': no existe');
+    return '  Archivo: '+norm(p)+'\n  Tamaño: '+(n.type==='f'?n.c.length:4096)+' bytes\n  Tipo: '+(n.type==='f'?'archivo regular':'directorio')+'\n  Permisos: '+(n.type==='f'?'-rw-r--r--':'drwxr-xr-x')+'\n  Dueño: '+env.USER});
+
+  // ----- Texto -----
+  def('echo','Texto','Imprime texto','echo texto','echo hola > saludo.txt',(args)=>args.join(' '));
+  def('awk','Texto','Imprime columnas (awk básico)','awk [-F sep] \'/patrón/ {print $1, $NF}\'','awk \'{print $11}\' /var/log/auth.log',(args,ctx)=>{
+    let sep=null,prog=null;const a=[];for(let i=0;i<args.length;i++){const x=args[i];if(x==='-F')sep=args[++i];else if(x.startsWith('-F'))sep=x.slice(2);else if(prog===null)prog=x;else a.push(x)}
+    if(prog===null)throw new CmdError('falta el programa. Ejemplo: awk \'{print $1}\' archivo');
+    const m=/^\s*(?:\/(.*)\/)?\s*\{\s*print\s*(.*?)\s*\}\s*$/.exec(prog);if(!m)throw new CmdError('solo se admite: awk \'/patrón/ {print $1, $NF}\'');
+    let re=null;try{re=m[1]?new RegExp(m[1]):null}catch(e){throw new CmdError('patrón inválido')}
+    const parts=m[2]?m[2].split(',').map(x=>x.trim()):['$0'];
+    return lines(textIn(a,ctx)).filter(l=>!re||re.test(l)).map(l=>{
+      const fl=sep?l.split(sep):l.trim().split(/\s+/);
+      return parts.map(p=>{if(p==='$0')return l;if(p==='$NF')return fl[fl.length-1]||'';const n=/^\$(\d+)$/.exec(p);if(n)return fl[+n[1]-1]||'';const q=/^"(.*)"$/.exec(p);return q?q[1]:p}).join(' ')}).join('\n')});
+  def('wc','Texto','Cuenta líneas, palabras y bytes','wc [-l|-w|-c] [archivo]','wc -l /var/log/auth.log',(args,ctx)=>{
+    const {f,rest}=flagsOf(args);const t=textIn(rest.length?rest:args.filter(a=>!a.startsWith('-')),ctx);
+    const l=t.split('\n').length-(t.endsWith('\n')?1:0),w=(t.trim()?t.trim().split(/\s+/).length:0),c=new TextEncoder().encode(t).length;
+    if(f.l)return String(l);if(f.w)return String(w);if(f.c)return String(c);return l+' '+w+' '+c});
+  def('grep','Texto','Filtra líneas con un patrón','grep [-i] [-v] [-c] [-n] [-E] patrón [archivo]','grep -i union /var/log/access.log',(args,ctx)=>{
+    const f={},rest=[];for(const a of args){if(/^-[a-zA-Z]+$/.test(a)){for(const c of a.slice(1))f[c]=true}else rest.push(a)}
+    const pat=rest.shift();if(pat===undefined)throw new CmdError('falta el patrón');
+    let re;try{re=new RegExp(pat,f.i?'i':'')}catch(e){throw new CmdError('patrón inválido: '+e.message)}
+    const src=textIn(rest,ctx);let out=[],c=0;
+    lines(src).forEach((l,i)=>{const m=re.test(l);if(m!==!!f.v){c++;if(!f.c){let s=l;if(ctx.last&&!f.v){s=l.replace(new RegExp(re.source,re.flags+'g'),x=>'\u0001'+x+'\u0002')}out.push((f.n?(i+1)+':':'')+s)}}});
+    if(f.c)return String(c);if(!out.length)throw new CmdError('',1);return out.join('\n')});
+  def('sort','Texto','Ordena líneas','sort [-r] [-n]','sort -rn',(args,ctx)=>{const {f,rest}=flagsOf(args);let l=lines(textIn(rest,ctx));
+    l.sort(f.n?(a,b)=>parseFloat(a)-parseFloat(b)||(a<b?-1:a>b?1:0):(a,b)=>a<b?-1:a>b?1:0);if(f.r)l.reverse();return l.join('\n')});
+  def('uniq','Texto','Quita repetidos adyacentes (-c cuenta)','uniq [-c]','sort ips.txt | uniq -c',(args,ctx)=>{const {f,rest}=flagsOf(args);const l=lines(textIn(rest,ctx));const out=[];
+    for(const x of l){const last=out[out.length-1];if(last&&last.v===x)last.n++;else out.push({v:x,n:1})}
+    return out.map(o=>f.c?String(o.n).padStart(7)+' '+o.v:o.v).join('\n')});
+  def('cut','Texto','Extrae columnas','cut -d SEP -f N','cut -d" " -f1 /var/log/access.log',(args,ctx)=>{
+    let d='\t',fl=null;const a=[];for(let i=0;i<args.length;i++){const x=args[i];
+      if(x==='-d')d=args[++i];else if(x.startsWith('-d'))d=x.slice(2);else if(x==='-f')fl=args[++i];else if(x.startsWith('-f'))fl=x.slice(2);else a.push(x)}
+    if(!fl)throw new CmdError('falta -f');const idx=fl.split(',').map(n=>+n-1);
+    return lines(textIn(a,ctx)).map(l=>{const p=l.split(d);return idx.map(i=>p[i]===undefined?'':p[i]).join(d)}).join('\n')});
+  def('tr','Texto','Reemplaza o borra caracteres','tr [-d] SET1 [SET2]','echo hola | tr a-z A-Z',(args,ctx)=>{
+    const {f,rest}=flagsOf(args);const exp=s=>s.replace(/(.)-(.)/g,(m,a,b)=>{let o='';for(let c=a.charCodeAt(0);c<=b.charCodeAt(0);c++)o+=String.fromCharCode(c);return o});
+    const s1=exp(rest[0]||''),s2=exp(rest[1]||'');const t=ctx.stdin===null?'':stripMarks(ctx.stdin);
+    let out='';for(const ch of t){const i=s1.indexOf(ch);if(i<0)out+=ch;else if(f.d){}else out+=s2[Math.min(i,s2.length-1)]||''}return out});
+  def('rev','Texto','Invierte cada línea','rev','echo abc | rev',(args,ctx)=>lines(textIn(args,ctx)).map(l=>[...l].reverse().join('')).join('\n'));
+  def('tac','Texto','Invierte el orden de las líneas','tac archivo','tac notas.txt',(args,ctx)=>lines(textIn(args,ctx)).reverse().join('\n'));
+  def('nl','Texto','Numera las líneas','nl archivo','nl tareas.txt',(args,ctx)=>lines(textIn(args,ctx)).map((l,i)=>String(i+1).padStart(4)+'  '+l).join('\n'));
+
+  // ----- Sistema -----
+  def('whoami','Sistema','Usuario actual','whoami','whoami',()=>env.USER);
+  def('id','Sistema','Identidad del usuario','id','id',()=>'uid=1000('+env.USER+') gid=1000('+env.USER+') grupos=1000('+env.USER+')');
+  def('hostname','Sistema','Nombre del equipo','hostname','hostname',()=>env.HOST);
+  def('date','Sistema','Fecha y hora','date','date',()=>new Date().toLocaleString('es-CO',{dateStyle:'full',timeStyle:'medium'}));
+  def('uname','Sistema','Información del sistema','uname [-a]','uname -a',(a)=>a.includes('-a')?'ChronoOS lab 2.0 #1 SMP navegador x86_64':'ChronoOS');
+  def('uptime','Sistema','Tiempo encendido','uptime','uptime',()=>{const s=Math.floor((Date.now()-startTime)/1000);return 'encendido hace '+Math.floor(s/60)+' min '+s%60+' s'});
+  def('env','Sistema','Variables de entorno','env','env',()=>Object.keys(env).map(k=>k+'='+env[k]).join('\n'));
+  def('export','Sistema','Define una variable','export NOMBRE=valor','export OBJETIVO=10.0.0.5',(args)=>{for(const a of args){const i=a.indexOf('=');if(i<1)throw new CmdError('uso: export NOMBRE=valor');env[a.slice(0,i)]=a.slice(i+1)}return ''});
+  def('history','Sistema','Historial de comandos','history','history',()=>history.map((h,i)=>String(i+1).padStart(4)+'  '+h).join('\n'));
+  def('clear','Sistema','Limpia la pantalla','clear','clear',()=>{ui.clear();return ''});
+  def('reset','Sistema','Reinicia los archivos del lab (no borra tu progreso)','reset','reset',()=>{fs=makeFS();cwd=env.HOME;return 'Sistema de archivos restaurado.'});
+  def('sudo','Sistema','Ejecutar como administrador','sudo cmd','sudo rm -rf /',()=>{throw new CmdError('invitado no está en el archivo sudoers. Este incidente será reportado. (Es un lab, tranquilo.)')});
+  def('exit','Sistema','Sale del laboratorio','exit','exit',()=>{ui.exit();return 'Hasta pronto.'});
+  def('man','Sistema','Manual de un comando','man comando','man ipcalc',(args)=>{const c=CMDS[args[0]];if(!args[0])throw new CmdError('¿qué manual quieres? Ejemplo: man grep');if(!c)throw new CmdError('no hay manual para '+args[0]);
+    return args[0].toUpperCase()+(c.real?'   [REAL]':'')+'\n\n  '+c.d+'\n\nUSO\n  '+c.usage+'\n\nEJEMPLO\n  '+c.ex});
+  def('help','Sistema','Lista los comandos','help','help',()=>{
+    const cats={};for(const k of Object.keys(CMDS)){(cats[CMDS[k].cat]=cats[CMDS[k].cat]||[]).push(k+(CMDS[k].real?'*':''))}
+    const out=['Comandos (los marcados con * son REALES y usan tu red/navegador):',''];
+    for(const c of Object.keys(cats))out.push(c+':\n  '+cats[c].join(' '));
+    out.push('','Tuberías y más: cat /var/log/auth.log | grep Failed | wc -l   ·   echo hola > a.txt   ·   cmd1 && cmd2');
+    out.push('Empieza por:  retos   ·   man ipcalc   ·   neofetch   ·   Tab completa, ↑ repite');return out.join('\n')});
+  def('neofetch','Sistema','Resumen bonito del sistema','neofetch','neofetch',()=>{
+    const x=store.d.xp,done=Object.keys(store.d.lessons).length,ret=Object.keys(store.d.ctf).length;
+    const logo=['   ____  ____ ','  / ___|/ ___|','  | |   \\___ \\','  | |___ ___) |','   \\____|____/ '];
+    const info=[env.USER+'@'+env.HOST,'-----------','SO: ChronoOS 2.0','Rango: '+rankOf(x),'XP: '+x,'Lecciones: '+done+'/'+LESSONS.length,'Retos: '+ret+'/'+CHALLENGES.length];
+    return info.map((l,i)=>(logo[i]||'              ').padEnd(16)+l).join('\n')});
+
+  // ----- Red (REAL) -----
+  const TYPES={A:1,NS:2,CNAME:5,SOA:6,MX:15,TXT:16,AAAA:28};
+  async function doh(name,type){
+    const urls=['https://dns.google/resolve?name='+encodeURIComponent(name)+'&type='+type,'https://cloudflare-dns.com/dns-query?name='+encodeURIComponent(name)+'&type='+type];
+    let lastErr;
+    for(const u of urls){try{const r=await fetch(u,{headers:{accept:'application/dns-json'}});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}catch(e){lastErr=e}}
+    throw new CmdError('no se pudo consultar DNS ('+(lastErr&&lastErr.message)+'). ¿Hay internet?');
+  }
+  const RCODES=['OK','FORMERR','SERVFAIL','NXDOMAIN','NOTIMP','REFUSED'];
+  async function dnsCmd(args,mode){
+    const rest=args.filter(a=>!a.startsWith('-'));let name=rest[0],type='A';
+    if(!name)throw new CmdError('uso: '+(mode==='dig'?'dig dominio [A|AAAA|MX|TXT|NS|CNAME|SOA]':'nslookup dominio [tipo]'));
+    for(const a of rest.slice(1)){if(TYPES[a.toUpperCase()])type=a.toUpperCase()}
+    if(/^\d+\.\d+\.\d+\.\d+$/.test(name)){name=name.split('.').reverse().join('.')+'.in-addr.arpa';type='PTR'}
+    const t0=performance.now();const j=await doh(name,type==='PTR'?'PTR':type);const ms=Math.round(performance.now()-t0);
+    const out=[];
+    if(mode==='dig'){
+      out.push(';; estado: '+(RCODES[j.Status]||j.Status)+'   consulta: '+ms+' ms   servidor: DNS-over-HTTPS');
+      out.push(';; PREGUNTA: '+name+' '+type,'');
+      (j.Answer||[]).forEach(a=>out.push(a.name+'\t'+a.TTL+'\tIN\t'+(Object.keys(TYPES).find(k=>TYPES[k]===a.type)||a.type)+'\t'+a.data));
+      if(!(j.Answer||[]).length)out.push(';; sin respuesta');
+    }else{
+      out.push('Servidor: dns.google (DoH)','');
+      if(j.Status===3)throw new CmdError('** '+name+' no existe (NXDOMAIN)');
+      const ans=j.Answer||[];if(!ans.length)out.push('Sin registros '+type+' para '+name);
+      ans.forEach(a=>{const tn=Object.keys(TYPES).find(k=>TYPES[k]===a.type)||String(a.type);
+        out.push(tn==='A'||tn==='AAAA'?'Nombre: '+a.name.replace(/\.$/,'')+'\nDirección: '+a.data:(tn==='MX'?name+'\tintercambiador de correo = '+a.data:name+'\t'+tn+' = '+a.data))});
+    }
+    return out.join('\n');
+  }
+  def('nslookup','Red','Consulta DNS real (DNS-over-HTTPS)','nslookup dominio [tipo]','nslookup google.com MX',(a)=>dnsCmd(a,'nslookup'),true);
+  def('dig','Red','Consulta DNS detallada, real','dig dominio [tipo]','dig example.com TXT',(a)=>dnsCmd(a,'dig'),true);
+  def('myip','Red','Tu IP pública real','myip','myip',async()=>{try{const r=await fetch('https://api.ipify.org?format=json');const j=await r.json();return 'Tu IP pública: '+j.ip+'\n(Esto es lo que ve cualquier sitio al que te conectas.)'}catch(e){throw new CmdError('no se pudo consultar (¿sin internet?)')}},true);
+  def('ping','Red','Mide latencia real hacia un host (HTTPS)','ping host','ping google.com',async(args,ctx)=>{
+    const h=(args.find(a=>!a.startsWith('-'))||'').replace(/^https?:\/\//,'').split('/')[0];if(!h)throw new CmdError('uso: ping host');
+    ctx.live('PING '+h+' (latencia HTTPS desde tu navegador, no ICMP)');const ts=[];let fail=0;
+    for(let i=0;i<4;i++){const t0=performance.now();try{await fetch('https://'+h+'/?'+Date.now(),{mode:'no-cors',cache:'no-store'});const ms=performance.now()-t0;ts.push(ms);ctx.live('respuesta de '+h+': seq='+(i+1)+' tiempo='+ms.toFixed(1)+' ms')}catch(e){fail++;ctx.live('seq='+(i+1)+' sin respuesta','err')}await new Promise(r=>setTimeout(r,350))}
+    if(!ts.length)throw new CmdError('no se pudo alcanzar '+h);
+    return '--- '+h+' ---\n4 enviados, '+ts.length+' recibidos, '+Math.round(fail/4*100)+'% perdidos\nmín/prom/máx = '+Math.min(...ts).toFixed(1)+'/'+(ts.reduce((a,b)=>a+b,0)/ts.length).toFixed(1)+'/'+Math.max(...ts).toFixed(1)+' ms\n(La 1.ª incluye el saludo TLS, por eso suele ser la más lenta.)'},true);
+  def('curl','Red','Petición HTTP real (limitada por CORS)','curl [-I] url','curl -I https://example.com',async(args)=>{
+    const {f,rest}=flagsOf(args);let u=rest[0];if(!u)throw new CmdError('uso: curl [-I] url');if(!/^https?:\/\//.test(u))u='https://'+u;
+    try{const r=await fetch(u,{method:f.I?'HEAD':'GET'});const out=['HTTP '+r.status+' '+r.statusText];
+      if(f.I||f.i){r.headers.forEach((v,k)=>out.push(k+': '+v));if(f.I)return out.join('\n');out.push('')}
+      const t=await r.text();out.push(t.length>2500?t.slice(0,2500)+'\n… ('+(t.length-2500)+' caracteres más)':t);return out.join('\n')}
+    catch(e){throw new CmdError('el navegador bloqueó o falló la petición. Casi siempre es CORS: solo funcionan sitios que lo permiten (prueba https://api.ipify.org o https://httpbin.org/get).')}},true);
+  def('ipcalc','Red','Calculadora de subredes CIDR','ipcalc IP/prefijo','ipcalc 192.168.10.77/26',(args)=>{
+    const m=/^(\d+\.\d+\.\d+\.\d+)\/(\d{1,2})$/.exec(args[0]||'');if(!m||!validIP(m[1])||+m[2]>32)throw new CmdError('uso: ipcalc 192.168.10.77/26');
+    const p=+m[2],mask=p===0?0:(0xFFFFFFFF<<(32-p))>>>0,ip=ipToInt(m[1]),red=(ip&mask)>>>0,bc=(red|(~mask>>>0))>>>0,hosts=p>=31?(p===32?1:2):Math.pow(2,32-p)-2;
+    const bin=n=>[24,16,8,0].map(s=>((n>>>s)&255).toString(2).padStart(8,'0')).join('.');
+    const priv=/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(m[1]);
+    return 'Dirección:  '+m[1]+'/'+p+'\n'+'            '+bin(ip)+'\nMáscara:    '+intToIp(mask)+'\n            '+bin(mask)+'\nRed:        '+intToIp(red)+'/'+p+'\nBroadcast:  '+intToIp(bc)+'\nPrimer host:'+intToIp(p>=31?red:red+1)+'\nÚltimo host:'+intToIp(p>=31?bc:bc-1)+'\nHosts útiles: '+hosts.toLocaleString('es')+'\nTipo: '+(priv?'privada (RFC 1918)':'pública')});
+  def('nmap','Red','Escaneo de puertos SIMULADO de un host ficticio','nmap IP','nmap 10.0.0.5',async(args,ctx)=>{
+    const t=args.find(a=>!a.startsWith('-'));if(!t)throw new CmdError('uso: nmap IP');
+    const open=[[22,'ssh','OpenSSH 7.4 (¡versión antigua!)'],[23,'telnet','sin cifrado ⚠'],[80,'http','nginx 1.14'],[443,'https','nginx 1.14'],[3306,'mysql','expuesto a Internet ⚠']];
+    ctx.live('Iniciando escaneo SIMULADO de '+t+' …');await new Promise(r=>setTimeout(r,500));
+    const out=['PUERTO   ESTADO  SERVICIO  NOTA'];open.forEach(o=>out.push((o[0]+'/tcp').padEnd(9)+'abierto '+o[1].padEnd(9)+o[2]));
+    out.push('','Hallazgos: cierra telnet (23) y MySQL (3306) al exterior y actualiza OpenSSH.','Importante: en la vida real solo escanees equipos que sean tuyos o tengas permiso por escrito.');return out.join('\n')});
+
+  // ----- Cripto -----
+  def('sha256','Cripto','Hash SHA-256 de un texto o archivo','sha256 texto|archivo','sha256 chrono',(a,ctx)=>sha256(strOrFile(a,ctx)));
+  def('sha1','Cripto','Hash SHA-1 (WebCrypto real; débil)','sha1 texto','sha1 hola',async(a,ctx)=>digest('SHA-1',strOrFile(a,ctx)),true);
+  def('sha512','Cripto','Hash SHA-512 (WebCrypto real)','sha512 texto','sha512 hola',async(a,ctx)=>digest('SHA-512',strOrFile(a,ctx)),true);
+  def('base64','Cripto','Codifica o decodifica Base64','base64 [-d] texto|archivo','echo hola | base64',(args,ctx)=>{
+    const {f,rest}=flagsOf(args);const s=strOrFile(rest,ctx);
+    if(f.d){try{return b64dec(s)}catch(e){throw new CmdError('Base64 inválido')}}return b64enc(s)});
+  def('hex','Cripto','Texto a hexadecimal (y de vuelta con -d)','hex [-d] texto','hex Hola',(args,ctx)=>{
+    const {f,rest}=flagsOf(args);const s=strOrFile(rest,ctx);
+    if(f.d){const b=s.replace(/\s+/g,'').match(/../g)||[];return new TextDecoder().decode(Uint8Array.from(b,h=>parseInt(h,16)))}
+    return Array.from(new TextEncoder().encode(s)).map(b=>b.toString(16).padStart(2,'0')).join(' ')});
+  def('urlencode','Cripto','Codifica texto para URL','urlencode texto','urlencode "a b&c"',(a,ctx)=>encodeURIComponent(strOrFile(a,ctx)));
+  def('urldecode','Cripto','Decodifica texto de URL','urldecode texto','urldecode %3Cscript%3E',(a,ctx)=>{try{return decodeURIComponent(strOrFile(a,ctx))}catch(e){throw new CmdError('URL mal formada')}});
+  def('rot13','Cripto','Cifrado ROT13','rot13 texto','rot13 hola',(a,ctx)=>caesarStr(strOrFile(a,ctx),13));
+  def('cesar','Cripto','Cifrado César con desplazamiento N','cesar N texto|archivo','cesar -3 "Krod"',(args,ctx)=>{
+    const n=parseInt(args[0],10);if(isNaN(n))throw new CmdError('uso: cesar N texto   (N puede ser negativo)');return caesarStr(strOrFile(args.slice(1),ctx),n)});
+  def('jwt','Cripto','Decodifica un JWT (no verifica la firma)','jwt token|archivo','jwt token.jwt',(a,ctx)=>{
+    const t=strOrFile(a,ctx).trim();const p=t.split('.');if(p.length!==3)throw new CmdError('un JWT tiene 3 partes separadas por puntos');
+    const dec=s=>{try{return JSON.parse(b64dec(s.replace(/-/g,'+').replace(/_/g,'/')))}catch(e){throw new CmdError('no se pudo decodificar')}};
+    const h=dec(p[0]),b=dec(p[1]);let note='';if(b.exp)note='\nExpira: '+new Date(b.exp*1000).toLocaleString('es-CO')+(b.exp*1000<Date.now()?'  (¡VENCIDO!)':'');
+    return 'CABECERA\n'+JSON.stringify(h,null,2)+'\n\nCARGA\n'+JSON.stringify(b,null,2)+note+'\n\n⚠ La carga solo está codificada, no cifrada: cualquiera la lee.\n⚠ Aquí NO se verifica la firma; nunca confíes en un JWT sin verificarla en el servidor.'});
+
+  // ----- Seguridad -----
+  def('passgen','Seguridad','Genera contraseñas con aleatoriedad criptográfica real','passgen [longitud]','passgen 20',(a)=>{
+    const n=Math.max(8,Math.min(64,parseInt(a[0],10)||16)),cs='abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%&*?-_';
+    const r=crypto.getRandomValues(new Uint32Array(n));let o='';for(let i=0;i<n;i++)o+=cs[r[i]%cs.length];
+    return o+'\n(Entropía aprox. '+Math.round(n*Math.log2(cs.length))+' bits. Usa un gestor de contraseñas para guardarla.)'},true);
+  def('strength','Seguridad','Analiza la fuerza de una contraseña','strength contraseña','strength "Chrono2026!"',(a)=>{
+    const pw=a.join(' ');if(!pw)throw new CmdError('uso: strength contraseña');
+    let pool=0;if(/[a-z]/.test(pw))pool+=26;if(/[A-Z]/.test(pw))pool+=26;if(/\d/.test(pw))pool+=10;if(/[^A-Za-z0-9]/.test(pw))pool+=33;
+    const bits=pw.length*Math.log2(pool||1);const COMUN=['123456','password','qwerty','admin','abc123','111111','chrono','12345678','contraseña','letmein'];
+    const comun=COMUN.some(c=>pw.toLowerCase().includes(c));const guess=Math.pow(2,bits)/2;
+    const out=['Longitud: '+pw.length+'   Alfabeto: '+pool+'   Entropía: ~'+Math.round(bits)+' bits','Tiempo para romperla a 10 mil millones de intentos/s (GPU): '+humanTime(guess/1e10)];
+    if(comun)out.push('⚠ Contiene una palabra muy común: caería en segundos con un diccionario.');
+    out.push('Veredicto: '+(comun||bits<40?'DÉBIL':bits<60?'ACEPTABLE':bits<80?'BUENA':'EXCELENTE'));return out.join('\n')});
+  def('entropia','Seguridad','Entropía de Shannon de un texto (detecta dominios DGA)','entropia texto','entropia xkq9zt2vbn1d.com',(a,ctx)=>{
+    const s=strOrFile(a,ctx);const f={};for(const c of s)f[c]=(f[c]||0)+1;let h=0;for(const c in f){const p=f[c]/s.length;h-=p*Math.log2(p)}
+    return 'Entropía: '+h.toFixed(2)+' bits/carácter\n'+(h>3.6?'⚠ Alta: parece aleatorio (¿dominio generado por malware?)':'Normal para texto legible')});
+  def('ataque','Seguridad','Ataque de diccionario REAL (calcula hashes de verdad) contra tu contraseña de prueba','ataque contraseña','ataque sol2024',async(args,ctx)=>{
+    const pw=args.join(' ');if(!pw)throw new CmdError('uso: ataque contraseña   (usa una de prueba, no una real)');
+    const target=sha256(pw);ctx.live('Objetivo: sha256('+'*'.repeat(Math.min(pw.length,12))+') = '+target.slice(0,20)+'…');
+    const base=['123456','password','qwerty','admin','chrono','sol','abc123','letmein','dragon','futbol','colombia','bogota','medellin','contraseña','hola','amor','test','root','welcome','shield','network','cyber'];
+    const cand=[];for(const w of base){cand.push(w,w[0].toUpperCase()+w.slice(1));for(const s of ['1','12','123','1234','2024','2025','2026','!','123!','@']){cand.push(w+s,w[0].toUpperCase()+w.slice(1)+s)}
+      cand.push(w.replace(/a/g,'4').replace(/e/g,'3').replace(/o/g,'0').replace(/i/g,'1'))}
+    let tries=0,found=null,t0=performance.now();
+    for(const c of cand){tries++;if(sha256(c)===target){found=c;break}}
+    ctx.live('Fase 1 — diccionario con variaciones: '+tries+' intentos'+(found?' ✔':' ✘'));
+    if(!found){const lim=20000;let n=0;for(;n<lim&&!found;n++){tries++;const c=String(n);if(sha256(c)===target)found=c;if(n%4000===0)await new Promise(r=>setTimeout(r,0))}
+      ctx.live('Fase 2 — números 0 a '+(lim-1)+': '+(found?'✔':'✘'))}
+    const ms=Math.max(1,performance.now()-t0);const hs=Math.round(tries/(ms/1000));
+    const out=[];out.push(found?'¡ROTA! La contraseña era: '+found+'  (en '+tries.toLocaleString('es')+' intentos, '+Math.round(ms)+' ms)':'No se rompió con diccionario ni números ('+tries.toLocaleString('es')+' intentos, '+Math.round(ms)+' ms).');
+    let pool=0;if(/[a-z]/.test(pw))pool+=26;if(/[A-Z]/.test(pw))pool+=26;if(/\d/.test(pw))pool+=10;if(/[^A-Za-z0-9]/.test(pw))pool+=33;
+    const space=Math.pow(pool||1,pw.length);
+    out.push('Velocidad medida en tu teléfono: '+hs.toLocaleString('es')+' hashes/s','Fuerza bruta completa (peor caso) con una GPU (10 mil millones/s): '+humanTime(space/1e10));
+    out.push(found?'Lección: una palabra común + un número NO es una contraseña segura.':'Lección: la longitud y la aleatoriedad son lo que te salva.');return out.join('\n')},true);
+  def('js','Seguridad','Ejecuta JavaScript REAL en un sandbox aislado','js expresión','js "[1,2,3].map(x=>x*2)"',async(args)=>{
+    const code=args.join(' ');if(!code)throw new CmdError('uso: js expresión');
+    const r=await runSandbox({code,wantValue:true},3000);const out=r.logs.slice();if(r.error)throw new CmdError(r.error);if(r.value!==undefined)out.push('=> '+r.value);return out.join('\n')},true);
+
+  // ----- Juego -----
+  def('retos','Juego','Lista los retos CTF (captura la bandera)','retos','retos',()=>{
+    const out=['RETOS CTF — encuentra la bandera CSN{...} y envíala con:  flag CSN{...}',''];
+    for(const c of CHALLENGES)out.push((store.d.ctf[c.id]?'[✔]':'[ ]')+' '+c.id+'. '+c.t+'  (+'+c.xp+' XP)'+(store.d.ctf[c.id]?'':'\n      pista: '+c.hint));
+    return out.join('\n')});
+  def('flag','Juego','Envía una bandera','flag CSN{...}','flag CSN{ejemplo}',(a)=>{
+    const f=a.join(' ').trim();if(!f)throw new CmdError('uso: flag CSN{...}');
+    const c=CHALLENGES.find(x=>x.flag===f);if(!c)throw new CmdError('bandera incorrecta. Sigue buscando.');
+    if(store.d.ctf[c.id])return 'Ya habías resuelto "'+c.t+'".';
+    store.d.ctf[c.id]=true;ui.award(c.xp,'Reto "'+c.t+'" resuelto');
+    return '🚩 ¡Correcto! Reto "'+c.t+'" resuelto. +'+c.xp+' XP\nRetos: '+Object.keys(store.d.ctf).length+'/'+CHALLENGES.length});
+  def('rango','Juego','Tu perfil y progreso','rango','rango',()=>{
+    const x=store.d.xp,n=nextRank(x);return 'Rango: '+rankOf(x)+'   XP: '+x+(n?'   (faltan '+(n[0]-x)+' para '+n[1]+')':'   (¡rango máximo!)')+'\nLecciones: '+Object.keys(store.d.lessons).length+'/'+LESSONS.length+'   Retos: '+Object.keys(store.d.ctf).length+'/'+CHALLENGES.length});
+  def('lecciones','Juego','Lista las lecciones de JS','lecciones','lecciones',()=>LESSONS.map(l=>(store.d.lessons[l.id]?'[✔] ':'[ ] ')+l.id+'. '+l.t+'  ('+l.lvl+')').join('\n')+'\n\nAbre la pestaña "Lecciones JS" para practicar.');
+  def('fortune','Juego','Un consejo de seguridad al azar','fortune','fortune',()=>FORTUNES[Math.floor(Math.random()*FORTUNES.length)]);
+  def('cowsay','Juego','La vaca habla','cowsay texto','cowsay hola',(a)=>{
+    const t=a.join(' ')||'muu';const b='-'.repeat(t.length+2);return ' '+b+'\n< '+t+' >\n '+b+'\n        \\   ^__^\n         \\  (oo)\\_______\n            (__)\\       )\\/\\\n                ||----w |\n                ||     ||'});
+  def('matrix','Juego','Lluvia de código (efecto)','matrix','matrix',async(a,ctx)=>{
+    const ch='01アイウエオカキクケコサシスセソ',w=30;for(let i=0;i<14;i++){let l='';for(let j=0;j<w;j++)l+=Math.random()<0.55?ch[Math.floor(Math.random()*ch.length)]:' ';ctx.live(l,'ok');await new Promise(r=>setTimeout(r,70))}return 'Despierta, analista…'});
+
+  // ---------- API pública ----------
+  function complete(buf){
+    const sp=buf.lastIndexOf(' ');
+    if(sp<0){const m=Object.keys(CMDS).filter(c=>c.startsWith(buf)).sort();return {prefix:'',cands:m,base:buf}}
+    const word=buf.slice(sp+1),head=buf.slice(0,sp+1);
+    const slash=word.lastIndexOf('/'),dirp=word.slice(0,slash+1),part=word.slice(slash+1);
+    const d=get(dirp||'.');if(!d||d.type!=='d')return {prefix:head,cands:[],base:word};
+    const m=Object.keys(d.c).filter(n=>n.startsWith(part)&&(n[0]!=='.'||part[0]==='.')).sort().map(n=>dirp+n+(d.c[n].type==='d'?'/':''));
+    return {prefix:head,cands:m,base:word};
+  }
+  return {
+    run:async(line)=>{ if(line.trim())history.push(line);await runLine(line)},
+    prompt, complete, history:()=>history, CMDS
+  };
+}
+
+/* ===== Chrono Lab: interfaz ===== */
+(function(){
+const $=s=>document.querySelector(s);
+const store=makeStore();
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
+
+// ---------- toast y XP ----------
+let toastT=null;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+function renderHeader(){
+  const x=store.d.xp,n=nextRank(x),cur=RANKS.filter(r=>x>=r[0]).pop();
+  $('#rank').textContent=rankOf(x);$('#xp').textContent=x+' XP';
+  const lo=cur[0],hi=n?n[0]:lo+1;$('#bar i').style.width=(n?Math.min(100,(x-lo)/(hi-lo)*100):100)+'%';
+}
+function award(xp,why){
+  const before=rankOf(store.d.xp);store.d.xp+=xp;store.save();renderHeader();
+  const after=rankOf(store.d.xp);
+  toast('+'+xp+' XP · '+why+(after!==before?'  ·  ¡Nuevo rango: '+after+'!':''));
+  renderLessonList();renderCTF();
+}
+
+// ---------- terminal ----------
+const screen=$('#screen'),form=$('#cmdform'),inp=$('#cmd'),psEl=$('#ps1');
+function scrollEnd(){screen.scrollTop=screen.scrollHeight}
+function line(cls){const d=el('div','ln'+(cls?' '+cls:''));$('#out').appendChild(d);return d}
+function fill(d,text,marks){
+  if(!marks){d.textContent=text;return}
+  const parts=text.split(/(\u0001[^\u0002]*\u0002)/);
+  for(const p of parts){if(p[0]==='\u0001'){d.appendChild(el('mark',null,p.slice(1,-1)))}else d.appendChild(document.createTextNode(p))}
+}
+const ui={
+  print(text,cls,marks){const d=line(cls||'ok');fill(d,String(text),marks);scrollEnd()},
+  err(text){const d=line('err');d.textContent=text;scrollEnd()},
+  clear(){$('#out').textContent=''},
+  award,
+  exit(){try{window.parent!==window&&window.parent.postMessage({type:'chronolab-close'},'*')}catch(e){}closeLab()}
+};
+const term=createTerminal(store,ui);
+let hIdx=-1,busy=false;
+function updatePrompt(){psEl.textContent=term.prompt()}
+async function submit(text){
+  if(busy)return;
+  const d=line('cmdecho');d.appendChild(el('span','ps',term.prompt()));d.appendChild(document.createTextNode(text));
+  busy=true;inp.disabled=true;
+  try{await term.run(text)}catch(e){ui.err('error: '+e.message)}
+  busy=false;inp.disabled=false;hIdx=-1;updatePrompt();inp.focus({preventScroll:true});scrollEnd();
+}
+form.addEventListener('submit',e=>{e.preventDefault();const v=inp.value;inp.value='';submit(v)});
+function histMove(dir){
+  const h=term.history();if(!h.length)return;
+  if(dir<0){hIdx=hIdx<0?h.length-1:Math.max(0,hIdx-1)}else{hIdx=hIdx<0?-1:hIdx+1;if(hIdx>=h.length)hIdx=-1}
+  inp.value=hIdx<0?'':h[hIdx];setTimeout(()=>inp.setSelectionRange(inp.value.length,inp.value.length),0);
+}
+function doTab(){
+  const r=term.complete(inp.value);if(!r.cands.length)return;
+  if(r.cands.length===1){inp.value=r.prefix+r.cands[0]+(r.cands[0].endsWith('/')?'':' ');return}
+  let c=r.cands[0];for(const x of r.cands){while(!x.startsWith(c))c=c.slice(0,-1)}
+  if(c.length>r.base.length){inp.value=r.prefix+c}else{const d=line('cmdecho');d.appendChild(el('span','ps',term.prompt()));d.appendChild(document.createTextNode(inp.value));ui.print(r.cands.join('  '),'ok')}
+}
+inp.addEventListener('keydown',e=>{
+  if(e.key==='ArrowUp'){e.preventDefault();histMove(-1)}
+  else if(e.key==='ArrowDown'){e.preventDefault();histMove(1)}
+  else if(e.key==='Tab'){e.preventDefault();doTab()}
+  else if(e.key==='l'&&e.ctrlKey){e.preventDefault();ui.clear()}
+});
+screen.addEventListener('click',()=>{if(!getSelection().toString())inp.focus()});
+
+const CHIPS=['help','retos','ls -a','cat notas.txt','grep Failed /var/log/auth.log | wc -l','awk \'/Failed/ {print $11}\' /var/log/auth.log | sort | uniq -c | sort -rn','sort ips.txt | uniq -c | sort -rn','ipcalc 192.168.10.77/26','nslookup google.com','dig example.com TXT','myip','ping google.com','sha256 hola','ataque sol2024','strength "Chrono2026!"','passgen 20','nmap 10.0.0.5','fortune','neofetch','tree ~'];
+function buildChips(){
+  const c=$('#chips');
+  const mk=(label,fn,cls)=>{const b=el('button','chip'+(cls?' '+cls:''),label);b.type='button';b.addEventListener('click',fn);c.appendChild(b)};
+  mk('↑',()=>{histMove(-1);inp.focus()},'key');mk('Tab',()=>{doTab();inp.focus()},'key');
+  for(const x of CHIPS)mk(x.length>26?x.slice(0,24)+'…':x,()=>{inp.value=x;inp.focus();inp.setSelectionRange(x.length,x.length)});
+}
+
+// ---------- pestañas ----------
+function showTab(n){
+  for(const t of ['term','less','ctf']){$('#tab-'+t).hidden=t!==n;$('#t-'+t).classList.toggle('on',t===n)}
+  if(n==='term')setTimeout(()=>inp.focus({preventScroll:true}),50);
+}
+['term','less','ctf'].forEach(t=>$('#t-'+t).addEventListener('click',()=>showTab(t)));
+function closeLab(){try{if(history.length>1)history.back();else window.close()}catch(e){}}
+$('#close').addEventListener('click',()=>{try{window.parent!==window&&window.parent.postMessage({type:'chronolab-close'},'*')}catch(e){}closeLab()});
+
+// ---------- lecciones ----------
+let cur=null;
+function renderLessonList(){
+  const L=$('#lessonlist');if(!L)return;L.textContent='';
+  const done=Object.keys(store.d.lessons).length;
+  $('#lprog').textContent=done+' de '+LESSONS.length+' completadas';
+  for(const l of LESSONS){
+    const b=el('button','card'+(store.d.lessons[l.id]?' done':''));b.type='button';
+    b.appendChild(el('div','ct',(store.d.lessons[l.id]?'✔ ':'')+l.id+'. '+l.t));
+    const row=el('div','cs');row.appendChild(el('span','lvl l-'+l.lvl,l.lvl));row.appendChild(el('span','xpb','+'+l.xp+' XP'));b.appendChild(row);
+    b.addEventListener('click',()=>openLesson(l.id));L.appendChild(b);
+  }
+}
+function openLesson(id){
+  cur=LESSONS.find(l=>l.id===id);
+  $('#lessonlist-wrap').hidden=true;$('#editor').hidden=false;
+  $('#etitle').textContent=cur.id+'. '+cur.t;$('#elvl').textContent=cur.lvl+' · +'+cur.xp+' XP';
+  $('#eteoria').innerHTML=cur.teoria;
+  $('#code').value=store.d.code[cur.id]||cur.starter;
+  $('#res').textContent='';$('#res').className='res';
+  $('#nextbtn').hidden=!store.d.lessons[cur.id]||cur.id>=LESSONS.length;
+  $('#editor').scrollTop=0;
+}
+function showRes(r,tests){
+  const R=$('#res');R.textContent='';R.className='res';
+  if(r.error){R.classList.add('bad');R.appendChild(el('div','rl','⚠ Error: '+r.error));return false}
+  for(const l of r.logs)R.appendChild(el('div','rl',l));
+  if(!r.logs.length&&!tests)R.appendChild(el('div','rl dim','(sin salida: usa console.log para ver resultados)'));
+  if(tests){
+    let ok=0;r.tests.forEach((t,i)=>{if(t.ok)ok++;const d=el('div','rl '+(t.ok?'pass':'fail'));d.textContent=(t.ok?'✔ ':'✘ ')+'Prueba '+(i+1)+(t.ok?'':'  →  tu función devolvió: '+(t.got.length>90?t.got.slice(0,90)+'…':t.got)+'   (esperado: '+JSON.stringify(cur.tests[i].expected)+')');R.appendChild(d)});
+    const all=ok===cur.tests.length;R.classList.add(all?'good':'bad');
+    R.insertBefore(el('div','rl sum',all?'¡Todas las pruebas pasaron! ('+ok+'/'+cur.tests.length+')':ok+' de '+cur.tests.length+' pruebas pasan. Sigue intentando.'),R.firstChild);
+    return all;
+  }
+  return true;
+}
+$('#back').addEventListener('click',()=>{$('#editor').hidden=true;$('#lessonlist-wrap').hidden=false;renderLessonList()});
+$('#runbtn').addEventListener('click',async()=>{
+  store.d.code[cur.id]=$('#code').value;store.save();
+  $('#res').textContent='Ejecutando…';
+  showRes(await runSandbox({code:$('#code').value}),false);
+});
+$('#testbtn').addEventListener('click',async()=>{
+  store.d.code[cur.id]=$('#code').value;store.save();
+  $('#res').textContent='Probando…';
+  const r=await runSandbox({code:$('#code').value,tests:cur.tests},4000);
+  const all=showRes(r,true);
+  if(all&&!store.d.lessons[cur.id]){store.d.lessons[cur.id]=true;store.save();award(cur.xp,'Lección '+cur.id+' completada');}
+  if(all&&cur.id<LESSONS.length)$('#nextbtn').hidden=false;
+});
+$('#solbtn').addEventListener('click',()=>{
+  if(confirm('¿Ver la solución? Podrás estudiarla, pero la lección solo da XP si la resuelves tú.')){$('#code').value=cur.solucion;store.d.code[cur.id]=cur.solucion;store.save()}
+});
+$('#rstbtn').addEventListener('click',()=>{$('#code').value=cur.starter;delete store.d.code[cur.id];store.save();$('#res').textContent=''});
+$('#nextbtn').addEventListener('click',()=>{if(cur.id<LESSONS.length)openLesson(cur.id+1)});
+$('#code').addEventListener('keydown',e=>{
+  if(e.key==='Tab'){e.preventDefault();const t=e.target,s=t.selectionStart;t.value=t.value.slice(0,s)+'  '+t.value.slice(t.selectionEnd);t.selectionStart=t.selectionEnd=s+2}
+});
+
+// ---------- retos ----------
+function renderCTF(){
+  const C=$('#ctflist');if(!C)return;C.textContent='';
+  const done=Object.keys(store.d.ctf).length;$('#cprog').textContent=done+' de '+CHALLENGES.length+' banderas capturadas';
+  for(const c of CHALLENGES){
+    const ok=store.d.ctf[c.id];const d=el('div','card static'+(ok?' done':''));
+    d.appendChild(el('div','ct',(ok?'🚩 ':'')+c.id+'. '+c.t));
+    d.appendChild(el('div','cs xpb','+'+c.xp+' XP'));
+    d.appendChild(el('div','hint',ok?'Resuelto.':'Pista: '+c.hint));
+    C.appendChild(d);
+  }
+}
+$('#goterm').addEventListener('click',()=>showTab('term'));
+$('#resetp').addEventListener('click',()=>{if(confirm('¿Borrar todo tu progreso (XP, lecciones y retos)?')){store.reset();renderHeader();renderLessonList();renderCTF();toast('Progreso reiniciado')}});
+
+// ---------- inicio ----------
+buildChips();renderHeader();renderLessonList();renderCTF();
+ui.print('Chrono Lab — terminal interactiva. Escribe help para empezar.','ok');
+ui.print('Los comandos marcados con * son REALES: DNS, IP pública, latencia, hashes y JavaScript de verdad.','dim');
+updatePrompt();
+window.__lab={term,store,ui,showTab,openLesson};
 })();
-</script></body></html>
+
+</script>
+</body>
+</html>
