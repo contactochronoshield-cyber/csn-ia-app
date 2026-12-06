@@ -84,6 +84,7 @@ body.embedded header{padding:8px 16px}
   <button id="t-cert" type="button">Network+</button>
   <button id="t-tinta" type="button">Tinta</button>
   <button id="t-cubo" type="button">Cubo</button>
+  <button id="t-escudo" type="button">Escudo</button>
 </nav>
 <main>
   <section id="tab-term">
@@ -127,6 +128,7 @@ body.embedded header{padding:8px 16px}
   <section id="tab-cert" hidden><div class="pane" id="certbox"></div></section>
   <section id="tab-tinta" hidden><div class="pane" id="tintabox"></div></section>
   <section id="tab-cubo" hidden><div class="pane" id="cubobox"></div></section>
+  <section id="tab-escudo" hidden><div class="pane" id="escudobox"></div></section>
 </main>
 <div id="toast"></div>
 <script>
@@ -1729,6 +1731,9 @@ function createTerminal(store, ui){
     }catch(e){if(e instanceof CmdError)throw e;throw new CmdError(e.message)}
     throw new CmdError('uso: cubo cifrar "mensaje" "llave" [cesar] | cubo descifrar CIFRADO "llave" [cesar] | cubo llave [n] | cubo flag');
   });
+  def('palabra','Seguridad','Genera una palabra clave familiar contra estafas de voz clonada','palabra [n]','palabra 3',(a)=>{
+    const n=Math.max(2,Math.min(5,parseInt(a[0],10)||3));const l=[];for(let i=0;i<3;i++)l.push('  '+escCode(n));
+    return 'Palabras clave familiares (elige una y acuérdenla en persona):\n'+l.join('\n')+'\n\nSi alguien llama pidiendo dinero con urgencia, pídele la palabra. Si no la sabe: cuelga y llama tú al número guardado.\nNo la escribas en WhatsApp. Más en la pestaña Escudo.'});
   def('cert','Ruta','Preparación CompTIA Network+ (diagnóstico gratuito en la pestaña Network+)','cert','cert',()=>'CompTIA Network+ N10-009 — preparación independiente, no afiliada a CompTIA.\nDominios: '+NET_DOMAINS.map(d=>d.name+' '+d.w+'%').join(' · ')+'\n\nPractica aquí:  ipcalc 192.168.1.0/27 · nslookup · dig · ping · nmap · ataque mitm\nDiagnóstico: abre la pestaña Network+.\nBanco completo y simulacros: escribe  empresa');
   def('empresa','Ruta','Información para empresas y licencias de ChronoOS','empresa','empresa',()=>[
     'CHRONO SHIELD NETWORKS — ChronoOS','',
@@ -1940,6 +1945,121 @@ cubeHome();
 window.__extrasRefresh=()=>{certHome();gs=null;cubeHome()};
 }
 
+/* ===== Escudo Familiar: palabra clave, simulador de estafas y guía "me estafaron" ===== */
+const ESC_WORDS=('nube tortuga faro rio montana cafe luna sol estrella piedra bosque delfin ballena cometa trueno brisa ola playa isla roble cedro jazmin girasol tulipan orquidea mariposa colibri halcon condor jaguar tucan lobo zorro conejo ardilla panda koala nutria gato perro caballo burro vaca oveja gallina pato cisne paloma loro mono tigre leon oso foca pulpo cangrejo estrella arena duna cueva volcan valle cerro lago laguna cascada glaciar nieve lluvia niebla rocio aurora ocaso alba noche trigo maiz arroz frijol papa yuca mango lulo guayaba fresa limon naranja manzana pera uva melon sandia coco cacao canela vainilla menta romero laurel pan queso miel azucar sal pimienta tambor guitarra violin piano flauta arpa campana silbato trompeta bandera escudo espada ancla timon vela barco puente torre castillo ventana puerta llave candado reloj brujula mapa linterna farol espejo libro lapiz pluma tinta papel tijera martillo clavo tornillo rueda bici tren avion cohete planeta orbita galaxia rayo chispa fuego ceniza carbon hierro cobre plata oro cristal diamante perla coral ambar jade rubi zafiro esmeralda abeja hormiga grillo luciernaga caracol sapo iguana serpiente camaleon ciervo alce bufalo cebra jirafa elefante rinoceronte hipopotamo nutria'.split(' ')).filter((w,i,a)=>a.indexOf(w)===i);
+function escWords(n){
+  const r=crypto.getRandomValues(new Uint32Array(n)),out=[];
+  for(let i=0;i<n;i++)out.push(ESC_WORDS[r[i]%ESC_WORDS.length]);
+  return out;
+}
+function escCode(n){const w=escWords(n||3);return w.join(' ')}
+const ESC_SCEN=[
+ {id:1,t:'La llamada de "tu hijo"',s:'Te llama un número desconocido. La voz suena igual a la de tu hijo y llora: "Mamá, tuve un accidente, necesito que me transfieras plata ya, no le cuentes a nadie".',o:['Transfiero rápido, es una emergencia','Cuelgo y llamo yo misma al número guardado de mi hijo; si hay clave familiar, la pido','Le pregunto su nombre completo y, si lo dice, transfiero'],a:1,e:'La IA puede clonar una voz con pocos segundos de audio. Los estafadores crean urgencia y secreto para que no verifiques. Cuelga y llama tú al número que ya tenías. Los datos como el nombre completo los puede saber cualquiera.'},
+ {id:2,t:'El QR del parqueadero',s:'Para pagar el parqueadero ves un código QR pegado en un poste. Parece una calcomanía puesta encima de otra.',o:['Lo escaneo, así es más rápido','No lo escaneo: pago en la caja o en la app oficial del lugar','Lo escaneo pero no pongo mi clave'],a:1,e:'Los delincuentes pegan QR falsos sobre los verdaderos. El QR solo abre un enlace, y el enlace puede ser una página falsa que te pide datos o te cobra. Evita los que estén pegados encima de otros.'},
+ {id:3,t:'El SMS del banco',s:'Te llega un mensaje: "Su cuenta será bloqueada hoy. Ingrese aquí para actualizar sus datos" con un enlace.',o:['Toco el enlace y actualizo mis datos','Ignoro el enlace y reviso mi cuenta desde la app oficial o llamo al número de mi tarjeta','Respondo STOP para que no me escriban más'],a:1,e:'Los bancos no te piden datos ni claves por enlaces en mensajes. La urgencia ("hoy") es una señal. Entra siempre por la app o el sitio que tú escribes, o llama al número impreso en tu tarjeta.'},
+ {id:4,t:'El video del famoso',s:'Ves un video de una persona muy conocida que recomienda una inversión: "ganancias garantizadas del 30 % al mes, solo hoy".',o:['Invierto poco, por si acaso','Desconfío: ganancias garantizadas son una señal de estafa y el video puede ser falso (deepfake); verifico en la entidad oficial','Lo comparto para que mis amigos también ganen'],a:1,e:'Ninguna inversión seria garantiza ganancias. La IA puede falsificar caras y voces de famosos. En Colombia puedes consultar si una entidad está autorizada en la Superintendencia Financiera, escribiendo tú su dirección.'},
+ {id:5,t:'El "amigo" con número nuevo',s:'Te escribe por WhatsApp un número desconocido: "Hola, soy yo, cambié de número. ¿Me prestas $300.000 hoy? Te los devuelvo mañana".',o:['Se los presto, es mi amigo','Llamo al número anterior de mi amigo o le pido una nota de voz antes de enviar nada','Le pido una foto y, si la manda, le envío el dinero'],a:1,e:'Es una estafa muy común: se hacen pasar por alguien que conoces. Una foto se roba de internet fácilmente. Verifica por el canal anterior (llamada al número guardado).'},
+ {id:6,t:'El código "enviado por error"',s:'Alguien te escribe: "Perdón, te llegó por error un código de 6 dígitos a tu celular, ¿me lo pasas?".',o:['Se lo paso, solo son números','No lo comparto con nadie: ese código sirve para tomar el control de mi WhatsApp o mi cuenta','Se lo paso pero le pido que lo borre'],a:1,e:'Ese código es la llave de tu cuenta: con él se la roban. Ningún servicio legítimo te lo pide. Si lo compartiste, entra a la app y revisa "Dispositivos vinculados".'},
+ {id:7,t:'El trabajo fácil',s:'Te ofrecen trabajo desde casa, buen sueldo y sin experiencia, pero primero debes pagar $80.000 de "capacitación y uniforme".',o:['Pago, es poca plata comparada con el sueldo','No pago: una empresa seria no cobra por empezar a trabajar','Pago la mitad para ver si es verdad'],a:1,e:'Pedir pagos por adelantado para dar un empleo es la señal más clásica de fraude. Busca a la empresa por tu cuenta y comprueba que de verdad exista.'},
+ {id:8,t:'El "soporte técnico"',s:'Te llaman diciendo que son de soporte de tu banco o de Microsoft: "Detectamos un virus. Instala esta aplicación para ayudarte desde aquí".',o:['Instalo la aplicación, parecen amables','Cuelgo: nadie legítimo pide instalar acceso remoto en una llamada que no pediste','Instalo la aplicación pero la desinstalo después'],a:1,e:'Con una app de acceso remoto pueden ver tu pantalla y mover tu dinero. Las empresas no te llaman para decirte que tienes un virus.'}
+];
+const ESC_STEPS=[
+ 'Llama a tu banco al número oficial (el de tu tarjeta o el de su app, nunca el que te mandaron por mensaje) y pide bloquear tarjetas, cuentas y transferencias.',
+ 'Cambia tus contraseñas desde un dispositivo que sepas limpio, empezando por correo y banco, y activa la verificación en dos pasos.',
+ 'Si tocaste un enlace o compartiste un código: en WhatsApp, entra a "Dispositivos vinculados" y cierra todas las sesiones que no reconozcas.',
+ 'Guarda la evidencia sin borrar nada: capturas de pantalla, números de teléfono, enlaces, comprobantes y nombres de cuentas destino.',
+ 'Denuncia ante las autoridades de tu país. En Colombia: la Policía (CAI Virtual) y la Fiscalía. Busca el portal oficial tú mismo; no uses enlaces que te lleguen por mensaje.',
+ 'Avisa a tu familia y a tus contactos: los estafadores pueden usar tus cuentas para engañarlos.',
+ 'Vigila tu cuenta los siguientes días y revisa tus datos con el comando pwned o en sitios de filtraciones.'
+];
+
+function initEscudo(api){
+const {$,el,store,award,toast}=api;
+store.d.game=store.d.game||{};
+const box=$('#escudobox');if(!box)return;
+function btn(t,c,f){const b=el('button','btn'+(c?' '+c:''),t);b.type='button';if(f)b.addEventListener('click',f);return b}
+function shuffle(a){const r=crypto.getRandomValues(new Uint32Array(a.length)),o=a.map((v,i)=>[r[i],v]);o.sort((x,y)=>x[0]-y[0]);return o.map(x=>x[1])}
+function copy(t){try{navigator.clipboard.writeText(t).then(()=>toast('Copiado'),()=>toast(t))}catch(e){toast(t)}}
+let mode='home',sim=null;
+function nav(){
+  const r=el('div','row');
+  for(const [k,l] of [['home','Inicio'],['code','Palabra clave'],['sim','Simulador'],['sos','Me estafaron']])r.appendChild(btn(l,mode===k?'':'sec',()=>{mode=k;sim=null;draw()}));
+  r.style.flexWrap='wrap';box.appendChild(r);
+}
+function draw(){
+  box.textContent='';const t=el('h2',null,'Escudo Familiar');t.id='etitle';box.appendChild(t);nav();
+  ({home,code,sim:simulator,sos})[mode]();
+}
+function home(){
+  box.appendChild(el('p','sub','Las estafas con voces clonadas por IA, códigos QR falsos y mensajes de "tu banco" suben en diciembre. Aquí practicas cómo defenderte tú y tu familia. Todo corre en tu teléfono; nada se envía.'));
+  const c=el('div','card static');c.appendChild(el('div','ct','Las 3 reglas que más protegen'));
+  for(const x of ['1. Urgencia + secreto + dinero = alarma. Cuelga.','2. Verifica por otro canal: llama tú al número que ya tenías.','3. Nunca compartas códigos que te lleguen por mensaje.'])c.appendChild(el('div','hint',x));
+  box.appendChild(c);
+  const g=G();box.appendChild(el('p','sub','Simulador: '+Object.keys(g.done||{}).length+' de '+ESC_SCEN.length+' escenarios superados'));
+  box.appendChild(lock());
+}
+function G(){return store.d.game.esc=store.d.game.esc||{done:{}}}
+function lock(){
+  const c=el('div','card static');c.appendChild(el('div','ct','🔒 Simulacros para tu empresa'));
+  c.appendChild(el('div','hint','Campañas de phishing y estafa para tu personal, con reporte de quién cayó y entrenamiento a la medida. Se entrega con los programas de CSN.'));
+  const r=el('div','row');r.appendChild(btn('Ver cómo obtenerlo','sec',()=>api.prefill('empresa')));c.appendChild(r);return c;
+}
+function code(){
+  box.appendChild(el('p','sub','Una palabra secreta que solo sabe tu familia. Si alguien llama pidiendo dinero "por una emergencia", pídele la palabra: una voz clonada no la conoce.'));
+  const out=el('div');
+  function gen(){
+    out.textContent='';
+    for(let i=0;i<3;i++){
+      const w=escCode(3),c=el('div','card static');c.appendChild(el('div','ct',w));
+      const r=el('div','row');r.appendChild(btn('Copiar','sec',()=>copy(w)));c.appendChild(r);out.appendChild(c);
+    }
+  }
+  const r=el('div','row');r.appendChild(btn('Generar otras',null,gen));box.appendChild(r);box.appendChild(out);gen();
+  const c=el('div','card static');c.appendChild(el('div','ct','Cómo usarla bien'));
+  c.appendChild(el('div','hint','• Acuérdenla EN PERSONA o por llamada. No la escribas en WhatsApp ni en notas del teléfono.\n• Si la dices en una llamada sospechosa, cámbiala.\n• Si quien llama no la sabe o se enoja por pedirla: cuelga y llama tú al número guardado.\n• Es una verificación, no una contraseña de cuenta: para tus cuentas usa contraseñas largas y gestor de contraseñas.'.replace(/\n/g,' ')));
+  box.appendChild(c);
+  if(!G().code){G().code=1;store.save();award(5,'Tu primera palabra clave')}
+}
+function simulator(){
+  if(!sim){
+    sim={i:0,ok:0,qs:shuffle(ESC_SCEN.slice())};
+  }
+  if(sim.i>=sim.qs.length){
+    box.appendChild(el('h3',null,'Resultado: '+sim.ok+' de '+sim.qs.length));
+    box.appendChild(el('p','hint',sim.ok===sim.qs.length?'Excelente. Comparte estas reglas con tu familia.':'Repasa las explicaciones: lo importante es el patrón, no memorizar casos.'));
+    const r=el('div','row');r.appendChild(btn('Repetir',null,()=>{sim=null;draw()}));box.appendChild(r);
+    box.appendChild(lock());return;
+  }
+  const q=sim.qs[sim.i];
+  const idx=shuffle([0,1,2].slice(0,q.o.length)),opts=idx.map(k=>q.o[k]),right=idx.indexOf(q.a);
+  box.appendChild(el('p','sub','Escenario '+(sim.i+1)+' de '+sim.qs.length));
+  const c=el('div','card static');c.appendChild(el('div','ct',q.t));c.appendChild(el('div','hint',q.s));box.appendChild(c);
+  const hold=el('div');box.appendChild(hold);let done=false;
+  opts.forEach((tx,k)=>{
+    const b=el('button','card',tx);b.type='button';
+    b.addEventListener('click',()=>{
+      if(done)return;done=true;const ok=k===right;if(ok)sim.ok++;
+      [...hold.children].forEach((x,j)=>{if(j===right)x.classList.add('done');x.disabled=true});
+      if(!ok)b.style.borderColor='#b91c1c';
+      const ex=el('div','card static');ex.appendChild(el('div','ct',ok?'✔ Bien pensado':'✘ Ojo con esta'));ex.appendChild(el('div','hint',q.e));
+      const r=el('div','row');r.appendChild(btn(sim.i+1<sim.qs.length?'Siguiente →':'Ver resultado',null,()=>{sim.i++;draw()}));ex.appendChild(r);box.appendChild(ex);
+      if(ok){const g=G();if(!g.done[q.id]){g.done[q.id]=1;store.save();award(5,'Escenario superado')}}
+      ex.scrollIntoView({block:'nearest'});
+    });hold.appendChild(b);
+  });
+}
+function sos(){
+  box.appendChild(el('p','sub','Si crees que te estafaron, actúa en los primeros 30 minutos. Respira: la mayoría de los pasos son llamadas y cambios de contraseña.'));
+  ESC_STEPS.forEach((s,i)=>{
+    const b=el('button','card',(i+1)+'. '+s);b.type='button';
+    b.addEventListener('click',()=>b.classList.toggle('done'));box.appendChild(b);
+  });
+  box.appendChild(el('p','hint','Toca cada paso para marcarlo como hecho. Los teléfonos y portales cámbialos por los oficiales de tu país y tu banco; búscalos tú, no desde enlaces recibidos por mensaje. Esta guía es orientativa y no reemplaza la asesoría de tu banco ni de las autoridades.'));
+}
+draw();
+window.__escudoRefresh=()=>{mode='home';sim=null;draw()};
+}
+
 /* ===== Chrono Lab: interfaz ===== */
 (function(){
 const $=s=>document.querySelector(s);
@@ -2007,7 +2127,7 @@ inp.addEventListener('keydown',e=>{
 });
 screen.addEventListener('click',()=>{if(!getSelection().toString())inp.focus()});
 
-const CHIPS=['help','ruta','chrono doctor','chrono ledger check','retos','ls -a','cat notas.txt','grep Failed /var/log/auth.log | wc -l','awk \'/Failed/ {print $11}\' /var/log/auth.log | sort | uniq -c | sort -rn','sort ips.txt | uniq -c | sort -rn','ipcalc 192.168.10.77/26','nslookup google.com','dig example.com TXT','agente escanear /var/www/ofertas.html','agente leer /var/www/informe.html','pwned password123','pqc','myip','ping google.com','sha256 hola','crack sol2024','strength "Chrono2026!"','passgen 20','nmap 10.0.0.5','fortune','neofetch','tree ~','cert','cubo cifrar "hola mundo" "R U F\'"','tinta "Chrono Shield" mandala'];
+const CHIPS=['help','ruta','chrono doctor','chrono ledger check','retos','ls -a','cat notas.txt','grep Failed /var/log/auth.log | wc -l','awk \'/Failed/ {print $11}\' /var/log/auth.log | sort | uniq -c | sort -rn','sort ips.txt | uniq -c | sort -rn','ipcalc 192.168.10.77/26','nslookup google.com','dig example.com TXT','agente escanear /var/www/ofertas.html','agente leer /var/www/informe.html','pwned password123','pqc','myip','ping google.com','sha256 hola','crack sol2024','strength "Chrono2026!"','passgen 20','nmap 10.0.0.5','fortune','neofetch','tree ~','palabra','cert','cubo cifrar "hola mundo" "R U F\'"','tinta "Chrono Shield" mandala'];
 function buildChips(){
   const c=$('#chips');
   const mk=(label,fn,cls)=>{const b=el('button','chip'+(cls?' '+cls:''),label);b.type='button';b.addEventListener('click',fn);c.appendChild(b)};
@@ -2016,7 +2136,7 @@ function buildChips(){
 }
 
 // ---------- pestañas ----------
-const TABS=['term','less','ctf','cert','tinta','cubo'];
+const TABS=['term','less','ctf','cert','tinta','cubo','escudo'];
 function prefill(x){showTab('term');inp.value=x;inp.focus();try{inp.setSelectionRange(x.length,x.length)}catch(e){}}
 function showTab(n){
   for(const t of TABS){$('#tab-'+t).hidden=t!==n;$('#t-'+t).classList.toggle('on',t===n)}
@@ -2114,11 +2234,12 @@ function renderRuta(){
   m.appendChild(b);card.appendChild(m);R.appendChild(card);
 }
 $('#goterm').addEventListener('click',()=>showTab('term'));
-$('#resetp').addEventListener('click',()=>{if(confirm('¿Borrar todo tu progreso (XP, lecciones y retos)?')){store.reset();renderHeader();renderLessonList();renderCTF();renderRuta();toast('Progreso reiniciado');if(window.__extrasRefresh)window.__extrasRefresh()}});
+$('#resetp').addEventListener('click',()=>{if(confirm('¿Borrar todo tu progreso (XP, lecciones y retos)?')){store.reset();renderHeader();renderLessonList();renderCTF();renderRuta();toast('Progreso reiniciado');if(window.__extrasRefresh)window.__extrasRefresh();if(window.__escudoRefresh)window.__escudoRefresh()}});
 
 // ---------- inicio ----------
 try{if(window.self!==window.top)document.body.classList.add('embedded')}catch(e){document.body.classList.add('embedded')}
 initExtras({$,el,store,award,toast,prefill});
+initEscudo({$,el,store,award,toast,prefill});
 buildChips();renderHeader();renderLessonList();renderCTF();renderRuta();
 ui.print('Chrono Lab — terminal interactiva. Escribe help para empezar.','ok');
 ui.print('Los comandos marcados con * son REALES: DNS, IP pública, latencia, hashes y JavaScript de verdad.','dim');
