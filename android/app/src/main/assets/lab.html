@@ -82,8 +82,7 @@ body.embedded header{padding:8px 16px}
   <button id="t-less" type="button">Lecciones JS</button>
   <button id="t-ctf" type="button">Retos</button>
   <button id="t-cubo" type="button">Cubo</button>
-  <button id="t-escudo" type="button">Escudo</button>
-</nav>
+  </nav>
 <main>
   <section id="tab-term">
     <div id="screen">
@@ -2134,7 +2133,7 @@ function buildChips(){
 }
 
 // ---------- pestañas ----------
-const TABS=['term','less','ctf','cubo','escudo'];
+const TABS=['term','less','ctf','cubo'];
 function prefill(x){showTab('term');inp.value=x;inp.focus();try{inp.setSelectionRange(x.length,x.length)}catch(e){}}
 function showTab(n){
   for(const t of TABS){$('#tab-'+t).hidden=t!==n;$('#t-'+t).classList.toggle('on',t===n)}
