@@ -81,8 +81,6 @@ body.embedded header{padding:8px 16px}
   <button id="t-term" class="on" type="button">Terminal</button>
   <button id="t-less" type="button">Lecciones JS</button>
   <button id="t-ctf" type="button">Retos</button>
-  <button id="t-cert" type="button">Network+</button>
-  <button id="t-tinta" type="button">Tinta</button>
   <button id="t-cubo" type="button">Cubo</button>
   <button id="t-escudo" type="button">Escudo</button>
 </nav>
@@ -1718,7 +1716,7 @@ function createTerminal(store, ui){
   def('tinta','Cripto','Genera un diseño de tatuaje desde una frase (huella ASCII)','tinta "frase" [mandala|morse|red]','tinta "Chrono Shield" morse',(a)=>{
     const st=['mandala','morse','red'].includes(a[a.length-1])&&a.length>1?a.pop():'mandala';const p=a.join(' ');
     let r;try{r=tintaSVG(st,p)}catch(e){throw new CmdError(e.message)}
-    return 'Estilo: '+st+'\nSHA-256: '+r.info.hex+(r.info.morse?'\nMorse:  '+r.info.morse:'')+'\n\n'+randomart(r.info.hex)+'\n\nEl diseño dibujado está en la pestaña Tinta.\n⚠ Nunca tatúes llaves privadas, frases semilla ni contraseñas.'});
+    return 'Estilo: '+st+'\nSHA-256: '+r.info.hex+(r.info.morse?'\nMorse:  '+r.info.morse:'')+'\n\n'+randomart(r.info.hex)+'\n\nPara la guía completa pregúntale a la IA «cómo hago mi tinta cifrada».'});
   def('cubo','Cripto','Cifra por permutación con giros de cubo (didáctico)','cubo cifrar|descifrar|llave|flag ...','cubo cifrar "hola mundo" "R U F\'"',(a)=>{
     const sub=a[0];
     const mv=t=>{const p=cubeParse(t||'');if(p.err)throw new CmdError(p.err);if(!p.moves.length)throw new CmdError('falta la llave (ejemplo: "R U F\'")');return p.moves};
@@ -1734,7 +1732,7 @@ function createTerminal(store, ui){
   def('palabra','Seguridad','Genera una palabra clave familiar contra estafas de voz clonada','palabra [n]','palabra 3',(a)=>{
     const n=Math.max(2,Math.min(5,parseInt(a[0],10)||3));const l=[];for(let i=0;i<3;i++)l.push('  '+escCode(n));
     return 'Palabras clave familiares (elige una y acuérdenla en persona):\n'+l.join('\n')+'\n\nSi alguien llama pidiendo dinero con urgencia, pídele la palabra. Si no la sabe: cuelga y llama tú al número guardado.\nNo la escribas en WhatsApp. Más en la pestaña Escudo.'});
-  def('cert','Ruta','Preparación CompTIA Network+ (diagnóstico gratuito en la pestaña Network+)','cert','cert',()=>'CompTIA Network+ N10-009 — preparación independiente, no afiliada a CompTIA.\nDominios: '+NET_DOMAINS.map(d=>d.name+' '+d.w+'%').join(' · ')+'\n\nPractica aquí:  ipcalc 192.168.1.0/27 · nslookup · dig · ping · nmap · ataque mitm\nDiagnóstico: abre la pestaña Network+.\nBanco completo y simulacros: escribe  empresa');
+  def('cert','Ruta','Preparación CompTIA Network+ (guía práctica en la terminal)','cert','cert',()=>'CompTIA Network+ N10-009 — preparación independiente, no afiliada a CompTIA.\nDominios: '+NET_DOMAINS.map(d=>d.name+' '+d.w+'%').join(' · ')+'\n\nPractica aquí:  ipcalc 192.168.1.0/27 · nslookup · dig · ping · nmap · ataque mitm\nGuía paso a paso: pregúntale a la IA «cómo estudio Network+».\nBanco completo y simulacros: escribe  empresa');
   def('empresa','Ruta','Información para empresas y licencias de ChronoOS','empresa','empresa',()=>[
     'CHRONO SHIELD NETWORKS — ChronoOS','',
     'ChronoOS es software propietario de Chrono Shield Networks. Esta Academia es una',
@@ -2136,7 +2134,7 @@ function buildChips(){
 }
 
 // ---------- pestañas ----------
-const TABS=['term','less','ctf','cert','tinta','cubo','escudo'];
+const TABS=['term','less','ctf','cubo','escudo'];
 function prefill(x){showTab('term');inp.value=x;inp.focus();try{inp.setSelectionRange(x.length,x.length)}catch(e){}}
 function showTab(n){
   for(const t of TABS){$('#tab-'+t).hidden=t!==n;$('#t-'+t).classList.toggle('on',t===n)}
