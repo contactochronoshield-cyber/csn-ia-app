@@ -2132,7 +2132,7 @@ function buildChips(){
   const c=$('#chips');
   const mk=(label,fn,cls)=>{const b=el('button','chip'+(cls?' '+cls:''),label);b.type='button';b.addEventListener('click',fn);c.appendChild(b)};
   mk('↑',()=>{histMove(-1);inp.focus()},'key');mk('Tab',()=>{doTab();inp.focus()},'key');
-  for(const x of CHIPS)mk(x.length>26?x.slice(0,24)+'…':x,()=>{inp.value=x;inp.focus();inp.setSelectionRange(x.length,x.length)});
+  for(const x of CHIPS)mk(x.length>26?x.slice(0,24)+'…':x,()=>{inp.value='';submit(x)});
 }
 
 // ---------- pestañas ----------
