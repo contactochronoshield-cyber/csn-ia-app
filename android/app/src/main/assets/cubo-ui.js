@@ -321,7 +321,7 @@
 
   function seccion() {
     if (window.CUBO_SEC_ID) { var forz = document.getElementById(window.CUBO_SEC_ID); if (forz) return forz; }
-    var ids = ['tab-cubo', 'cubo', 'cubobox', 'tab_cubo', 'cuboTab', 'panel-cubo'];
+    var ids = ['t-cubo', 'tab-cubo', 'cubo', 'cubobox', 'tab_cubo', 'cuboTab', 'panel-cubo'];
     for (var i = 0; i < ids.length; i++) { var e = document.getElementById(ids[i]); if (e) return e; }
     return document.querySelector('section[id*="cubo" i], div[id*="cubo" i]:not(#cubo-chrono)');
   }
