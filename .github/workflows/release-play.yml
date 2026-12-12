@@ -1,7 +1,5 @@
 name: Release APK + AAB
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
 permissions:
   contents: write
