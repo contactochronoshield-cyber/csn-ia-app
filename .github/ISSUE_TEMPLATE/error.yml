@@ -1,0 +1,17 @@
+name: Error
+description: Algo no funciona como debería
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes: {label: Versión de CSN IA, placeholder: v1.8.3}
+    validations: {required: true}
+  - type: input
+    id: android
+    attributes: {label: Modelo y versión de Android, placeholder: Samsung A12, Android 11}
+  - type: textarea
+    id: pasos
+    attributes: {label: Qué pasó y qué esperabas}
+    validations: {required: true}
+  - type: markdown
+    attributes: {value: "No incluyas datos personales ni claves. Para vulnerabilidades usa SECURITY.md."}

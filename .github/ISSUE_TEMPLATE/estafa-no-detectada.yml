@@ -1,0 +1,15 @@
+name: Estafa no detectada
+description: Un mensaje fraudulento que el analizador marcó como seguro
+labels: [analizador]
+body:
+  - type: textarea
+    id: mensaje
+    attributes:
+      label: Texto del mensaje (sin nombres, números ni enlaces reales)
+      description: Cambia los datos personales por [NOMBRE], [NUMERO] o [ENLACE].
+    validations: {required: true}
+  - type: dropdown
+    id: resultado
+    attributes:
+      label: ¿Qué dijo CSN IA?
+      options: ["Riesgo bajo", "Riesgo medio", "No lo analizó"]
