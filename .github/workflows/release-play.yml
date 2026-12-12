@@ -37,7 +37,7 @@ jobs:
           else
             echo "::warning::Sin secretos de firma: artefactos sin firmar"
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: csn-ia-release
           path: out/*
