@@ -1,0 +1,51 @@
+name: CSN IA Release firmado
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  firmado:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      KS_PASS: ${{ secrets.CSN_KS_PASS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: true
+          packages: platform-tools build-tools;34.0.0
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.2'
+      - name: Compilar release
+        working-directory: android
+        run: gradle --no-daemon assembleRelease
+      - name: Alinear y firmar
+        run: |
+          BT="$ANDROID_HOME/build-tools/34.0.0"
+          echo "${{ secrets.CSN_KS_B64 }}" | base64 -d > ks.jks
+          "$BT/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk alineado.apk
+          "$BT/apksigner" sign --ks ks.jks --ks-key-alias csn \
+            --ks-pass env:KS_PASS --key-pass env:KS_PASS \
+            --out "CSN-IA-$TAG.apk" alineado.apk
+          "$BT/apksigner" verify "CSN-IA-$TAG.apk"
+          rm -f ks.jks
+          sha256sum "CSN-IA-$TAG.apk" > SHA256SUMS-apk.txt
+      - name: Publicar
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          make_latest: true
+          files: |
+            CSN-IA-${{ github.ref_name }}.apk
+            SHA256SUMS-apk.txt

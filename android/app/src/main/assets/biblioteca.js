@@ -37,7 +37,7 @@
       if (hit && ratio >= 0.6) { var sf = ratio * 6; score += sf; if (sf > mejor) mejor = sf; }
     });
     toks(entry.titulo).forEach(function (w) { if (qToks.some(function (q) { return close(q, w); })) score += 1; });
-    return mejor + 0.1 * (score - mejor);
+    return mejor + Math.min(2, 0.1 * (score - mejor));
   }
 
   function buscar(texto) {

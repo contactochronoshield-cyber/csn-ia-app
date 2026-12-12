@@ -1,0 +1,1 @@
+Corrige las pestanas y el menu. Nuevo Chrono Lab con terminal simulada y lecciones de JavaScript en el boton </>. Menu con Quienes somos y enlaces oficiales. Estado del asistente mas honesto.

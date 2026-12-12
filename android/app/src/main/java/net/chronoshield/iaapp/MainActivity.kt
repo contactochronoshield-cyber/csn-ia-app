@@ -55,6 +55,25 @@ class MainActivity : AppCompatActivity() {
     private val csnFileRequest = 7421
 
     private val csnChromeClient = object : android.webkit.WebChromeClient() {
+        override fun onJsConfirm(view: android.webkit.WebView?, url: String?, message: String?, result: android.webkit.JsResult?): Boolean {
+            if (isFinishing) { result?.cancel(); return true }
+            android.app.AlertDialog.Builder(this@MainActivity)
+                .setMessage(message)
+                .setPositiveButton("Aceptar") { _, _ -> result?.confirm() }
+                .setNegativeButton("Cancelar") { _, _ -> result?.cancel() }
+                .setOnCancelListener { result?.cancel() }
+                .show()
+            return true
+        }
+        override fun onJsAlert(view: android.webkit.WebView?, url: String?, message: String?, result: android.webkit.JsResult?): Boolean {
+            if (isFinishing) { result?.confirm(); return true }
+            android.app.AlertDialog.Builder(this@MainActivity)
+                .setMessage(message)
+                .setPositiveButton("Aceptar") { _, _ -> result?.confirm() }
+                .setOnCancelListener { result?.confirm() }
+                .show()
+            return true
+        }
         override fun onShowFileChooser(
             webView: android.webkit.WebView?,
             filePathCallback: android.webkit.ValueCallback<Array<android.net.Uri>>?,

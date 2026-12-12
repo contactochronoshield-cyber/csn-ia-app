@@ -69,3 +69,13 @@ dist/
 AUDITORIA*
 CSN_IA_AUDIT*
 auditoria*.txt
+SHA256SUMS.txt
+guardian-artifact/
+publicar-*.sh
+csn_lanzamiento.sh
+*.antes-fix
+*.backup-*
+*.antes-fix
+*.backup-*
+*.jks
+*.keystore
