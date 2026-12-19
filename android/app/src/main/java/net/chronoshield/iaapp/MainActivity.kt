@@ -164,6 +164,13 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     val uri = request.url
+                    if (uri.scheme == "tel" || uri.scheme == "sms" || uri.scheme == "smsto" || uri.scheme == "geo" || uri.scheme == "mailto") { // CSN-RESCATE
+                        try {
+                            val accion = if (uri.scheme == "tel") Intent.ACTION_DIAL else Intent.ACTION_VIEW
+                            this@MainActivity.startActivity(Intent(accion, uri))
+                        } catch (_: Exception) { }
+                        return true
+                    }
                     if (uri.scheme == "https" || uri.scheme == "http") {
                         return openExternalUrl(uri.toString())
                     }
@@ -175,6 +182,8 @@ class MainActivity : AppCompatActivity() {
                 ChronoLocationBridge(),
                 "ChronoLocation"
             )
+
+            browser.addJavascriptInterface(CSNShareBridge(), "CSNShare") // CSN-RESCATE
 
             browser.addJavascriptInterface(
                 CSNDownloadsBridge(),
@@ -426,6 +435,21 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+
+    private inner class CSNShareBridge { // CSN-RESCATE
+        @JavascriptInterface
+        fun shareText(text: String): String {
+            runOnUiThread {
+                try {
+                    val i = Intent(Intent.ACTION_SEND)
+                    i.type = "text/plain"
+                    i.putExtra(Intent.EXTRA_TEXT, text)
+                    startActivity(Intent.createChooser(i, "CSN IA"))
+                } catch (_: Exception) { }
+            }
+            return "ok"
+        }
+    }
 
     private inner class CSNDownloadsBridge {
 

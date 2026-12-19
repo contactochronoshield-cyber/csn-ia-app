@@ -72,6 +72,8 @@
     if (/\b(the|what|is|are|does|how|why|between|about)\b/.test(t)) sc.en += 1;
     if (/(^|\s)o que(\s|$)|ência|(^|\s)é(\s|$)|(^|\s)(estou|fazer|preciso|tenho|esta|isso)(\s|$)/.test(t)) sc.pt += 3;
     if (/\b(um|funciona [oa]s?|se proteger|mensagens?|golpes?|arquivos?|senhas?|aplicativos?|roteador|computadores|sistema operacional|ensinar|aprender a|obrigado|bom dia|boa tarde)\b/.test(t) && !/\b(el|los|las|del)\b/.test(t)) sc.pt += 3;
+    if (/(^|\s)(perdi|perdido|perdida|llego|queda|estoy|donde)(\s|$)/.test(t.normalize('NFD').replace(/[̀-ͯ]/g, ''))) sc.es += 2;
+    if (/\b(lost|help|airport|station|hospital|police|where|bus|terminal|am|i m)\b/.test(t) && !/[áéíóúñ¿¡]/.test(t) && !/\b(el|la|los|las|de|del|que|donde)\b/.test(t)) sc.en += 2;
     if (/ción|(^|\s)(qué|cómo|cuál)(\s|$)/.test(t)) sc.es += 2;
     var best = 'es', max = 0;
     ['es', 'pt', 'en'].forEach(function (l) { if (sc[l] > max) { max = sc[l]; best = l; } });
