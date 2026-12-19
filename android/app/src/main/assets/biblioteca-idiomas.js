@@ -303,6 +303,8 @@
 
   var estado = { lang: 'es' };
   function langDe(t) {
+    /* Con la biblioteca de libros el idioma se decide por cada mensaje (sin "pegarse" al anterior) */
+    if (window.CSNLibros && String(t || '').trim()) { estado.lang = window.CSNLibros.idioma(t); return estado.lang; }
     var d = detectar(t);
     if (d) estado.lang = d;
     return estado.lang;
@@ -399,7 +401,8 @@
       if (online) {
         var L = langDe(t), seguro = false;
         try {
-          if (L === 'es') seguro = claveExacta(t);
+          if (window.CSNCerebro && window.CSNCerebro.confianza(t) >= 0.8) seguro = true;
+          else if (L === 'es') seguro = claveExacta(t);
           else { var r = responder(t, L); seguro = !!(r && r.encontrado); }
         } catch (e) { seguro = false; }
         if (seguro) { window.add(t, 'usr'); return window.localAsk(t); }
