@@ -175,7 +175,26 @@ def detect_categories(text: str) -> list[str]:
     return found
 
 
-@app.post("/dns/interpret")
+from fastapi import Request
+
+async def require_tenant(request: Request, authorization: str | None = Header(default=None)):
+    principal = require_identity_user(authorization)
+    org = dict(principal).get("organization_id")
+    cid = request.path_params.get("client_id") or request.query_params.get("client_id")
+    if cid is None:
+        try:
+            body = await request.json()
+            cid = body.get("client_id")
+            if cid is None:
+                cid = PENDING_RULES.get(body.get("request_id"), {}).get("client_id")
+        except Exception:
+            cid = None
+    if org is None or cid is None or str(cid) != str(org):
+        raise HTTPException(403, "No autorizado para este cliente.")
+    return principal
+
+
+@app.post("/dns/interpret", dependencies=[Depends(require_tenant)])
 def dns_interpret(req: DnsRequest):
     check_banned(req.client_id)
     check_rate_limit(req.client_id)
@@ -199,7 +218,7 @@ def dns_interpret(req: DnsRequest):
     }
 
 
-@app.post("/dns/apply")
+@app.post("/dns/apply", dependencies=[Depends(require_tenant)])
 def dns_apply(toggle: DnsToggle):
     check_banned(toggle.client_id)
     check_rate_limit(toggle.client_id)
@@ -210,7 +229,7 @@ def dns_apply(toggle: DnsToggle):
     return {"status": "ok", "client_id": toggle.client_id, "rules": client_rules}
 
 
-@app.get("/dns/status/{client_id}")
+@app.get("/dns/status/{client_id}", dependencies=[Depends(require_tenant)])
 def dns_status(client_id: str):
     check_banned(client_id)
     return {"client_id": client_id, "rules": DNS_RULES.get(client_id, {})}
@@ -253,7 +272,7 @@ class FirewallConfirm(BaseModel):
     approve: bool
 
 
-@app.post("/firewall/propose")
+@app.post("/firewall/propose", dependencies=[Depends(require_tenant)])
 def firewall_propose(req: FirewallRequest):
     check_banned(req.client_id)
     check_rate_limit(req.client_id)
@@ -285,7 +304,7 @@ def firewall_propose(req: FirewallRequest):
     }
 
 
-@app.post("/firewall/confirm")
+@app.post("/firewall/confirm", dependencies=[Depends(require_tenant)])
 def firewall_confirm(conf: FirewallConfirm):
     pending = PENDING_RULES.get(conf.request_id)
     if not pending:
@@ -320,7 +339,7 @@ def firewall_confirm(conf: FirewallConfirm):
     }
 
 
-@app.get("/firewall/log/{client_id}")
+@app.get("/firewall/log/{client_id}", dependencies=[Depends(require_tenant)])
 def firewall_log(client_id: str):
     return {"client_id": client_id, "log": [e for e in APPLIED_LOG if e["client_id"] == client_id]}
 
@@ -341,7 +360,7 @@ class DeviceReport(BaseModel):
     link_type: str | None = None
 
 
-@app.post("/devices/report")
+@app.post("/devices/report", dependencies=[Depends(require_tenant)])
 def devices_report(rep: DeviceReport):
     check_banned(rep.client_id)
     devices = MOCK_DEVICES.setdefault(rep.client_id, [])
@@ -351,7 +370,7 @@ def devices_report(rep: DeviceReport):
     return {"status": "ok"}
 
 
-@app.get("/devices/{client_id}")
+@app.get("/devices/{client_id}", dependencies=[Depends(require_tenant)])
 def devices_list(client_id: str):
     check_banned(client_id)
     return {"client_id": client_id, "devices": MOCK_DEVICES.get(client_id, [])}

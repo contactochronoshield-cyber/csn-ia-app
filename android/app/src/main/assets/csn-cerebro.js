@@ -224,7 +224,7 @@
   function esPreg(n, t) {
     return /\?/.test(t) || /^(que|como|cuando|donde|quien|quienes|cual|cuales|por que|cuanto|cuantos|what|how|when|where|who|which|why|o que|quando|onde|quem|qual|quais|quanto)\b/.test(n);
   }
-  function sinRespuesta(t, L) {
+  function sinRespuestaVieja(t, L) {
     L = CONSEJOS[L] ? L : 'es';
     var n = norm(t), h = 0, i;
     for (i = 0; i < n.length; i++) h = (h + n.charCodeAt(i)) % 997;
@@ -235,6 +235,134 @@
     }
     return PRE[L] + tip + '\n\n' + PIE[L];
   }
+  /* ---- Charla libre v1.9.0: reacciona a lo que dijo la persona ---- */
+  var SERES = [
+    { re: /\b(cucaracha|cucarachas|cockroach|cockroaches|barata|baratas)\b/, e: "🪳",
+      es: ["Las cucarachas son de las sobrevivientes más duras del planeta: pueden vivir hasta una semana sin cabeza y pasar mucho tiempo sin comer.", "Y como un malware persistente, se esconden en los rincones: en el teléfono pasa igual con las apps que ya no usas, mejor desinstalarlas."],
+      en: ["Cockroaches are among the toughest survivors on the planet: they can live up to a week without a head and go a long time without food.", "And like persistent malware, they hide in corners: on your phone it is the same with apps you no longer use, better uninstall them."],
+      pt: ["As baratas são das sobreviventes mais duras do planeta: podem viver até uma semana sem cabeça e ficar muito tempo sem comer.", "E como um malware persistente, se escondem nos cantos: no celular é igual com os apps que você não usa mais, melhor desinstalar."] },
+    { re: /\b(mosquito|mosquitos|zancudo|zancudos|mosca|moscas|mosquitoes|fly|flies|pernilongo)\b/, e: "🦟",
+      es: ["Los mosquitos te encuentran por el CO2 que exhalas y por el olor de tu piel, y solo las hembras pican, porque necesitan sangre para sus huevos.", "El spam es igual: busca la más mínima rendija. Cerrar puertas, como revisar los permisos de tus apps, ayuda mucho."],
+      en: ["Mosquitoes find you by the CO2 you exhale and your skin odor, and only the females bite, because they need blood for their eggs.", "Spam is the same: it looks for the tiniest gap. Closing doors, like checking your app permissions, helps a lot."],
+      pt: ["Os mosquitos te encontram pelo CO2 que você exala e pelo cheiro da pele, e só as fêmeas picam, porque precisam de sangue para os ovos.", "O spam é igual: procura a menor brecha. Fechar portas, como revisar as permissões dos apps, ajuda muito."] },
+    { re: /\b(hormiga|hormigas|ant|ants|formiga|formigas)\b/, e: "🐜",
+      es: ["Las hormigas se organizan con rastros químicos y sin jefe: ninguna manda y aun así construyen ciudades enteras.", "Es como una red mesh: sin nodo central, si uno cae el resto sigue funcionando."],
+      en: ["Ants organize with chemical trails and no boss: none is in charge and yet they build entire cities.", "It is like a mesh network: no central node, if one falls the rest keep working."],
+      pt: ["As formigas se organizam com rastros químicos e sem chefe: nenhuma manda e mesmo assim constroem cidades inteiras.", "É como uma rede mesh: sem nó central, se um cai o resto continua funcionando."] },
+    { re: /\b(arana|aranas|spider|spiders|aranha|aranhas)\b/, e: "🕷️",
+      es: ["La seda de araña, a igual peso, es más resistente que el acero, y cada araña teje su red sin planos.", "Las mejores redes tienen muchas conexiones: una sola hebra es frágil, y en seguridad también conviene tener varias capas."],
+      en: ["Spider silk, weight for weight, is stronger than steel, and every spider weaves its web without blueprints.", "The best networks have many connections: a single thread is fragile, and in security it also pays to have several layers."],
+      pt: ["A seda da aranha, em peso igual, é mais resistente que o aço, e cada aranha tece sua teia sem planta.", "As melhores redes têm muitas conexões: um só fio é frágil, e em segurança também convém ter várias camadas."] },
+    { re: /\b(abeja|abejas|bee|bees|abelha|abelhas)\b/, e: "🐝",
+      es: ["Las abejas bailan para decirse dónde hay flores: el ángulo del baile marca la dirección y su duración la distancia.", "Es un protocolo de comunicación sin internet, ¡y sin una sola contraseña!"],
+      en: ["Bees dance to tell each other where the flowers are: the angle of the dance marks the direction and its length the distance.", "It is a communication protocol with no internet, and not a single password!"],
+      pt: ["As abelhas dançam para dizer onde há flores: o ângulo da dança marca a direção e a duração a distância.", "É um protocolo de comunicação sem internet, e sem uma única senha!"] },
+    { re: /\b(perro|perros|perrito|perrita|dog|dogs|cachorro|cachorros|cao)\b/, e: "🐶",
+      es: ["El olfato de un perro es miles de veces más sensible que el nuestro, por eso detectan cosas que ni imaginamos.", "Un buen perro guardián avisa de lo raro, igual que un firewall bien configurado."],
+      en: ["A dog sense of smell is thousands of times more sensitive than ours, which is why they detect things we cannot imagine.", "A good guard dog warns about oddities, just like a well-configured firewall."],
+      pt: ["O olfato de um cachorro é milhares de vezes mais sensível que o nosso, por isso eles detectam coisas que nem imaginamos.", "Um bom cão de guarda avisa do que é estranho, igual a um firewall bem configurado."] },
+    { re: /\b(gato|gatos|gatito|gatita|gata|cat|cats|kitten|gatinho)\b/, e: "🐱",
+      es: ["Los gatos duermen entre 12 y 16 horas al día para ahorrar energía, y su ronroneo puede ser tanto de gusto como de calma.", "Es el modo ahorro de batería natural 🔋"],
+      en: ["Cats sleep 12 to 16 hours a day to save energy, and their purr can mean either pleasure or calm.", "It is natural battery-saver mode 🔋"],
+      pt: ["Os gatos dormem de 12 a 16 horas por dia para poupar energia, e o ronronar pode ser de prazer ou de calma.", "É o modo economia de bateria natural 🔋"] },
+    { re: /\b(pajaro|pajaros|ave|aves|paloma|palomas|bird|birds|passaro|passaros|pombo)\b/, e: "🐦",
+      es: ["Muchas aves migran miles de kilómetros usando el campo magnético de la Tierra como brújula.", "Navegan sin GPS ni internet, justo lo que buscamos en redes que funcionan sin conexión."],
+      en: ["Many birds migrate thousands of kilometers using the Earth magnetic field as a compass.", "They navigate with no GPS or internet, exactly what we look for in networks that work offline."],
+      pt: ["Muitas aves migram milhares de quilômetros usando o campo magnético da Terra como bússola.", "Navegam sem GPS nem internet, exatamente o que buscamos em redes que funcionam offline."] },
+    { re: /\b(serpiente|serpientes|culebra|culebras|vibora|snake|snakes|cobra|cobras)\b/, e: "🐍",
+      es: ["Las serpientes huelen con la lengua: la sacan para captar moléculas del aire y saber qué hay cerca.", "Ojo con los enlaces que parecen inofensivos: algunos muerden 😄"],
+      en: ["Snakes smell with their tongues: they flick them out to pick up molecules in the air and know what is nearby.", "Watch out for links that look harmless: some bite 😄"],
+      pt: ["As cobras cheiram com a língua: a estendem para captar moléculas do ar e saber o que há por perto.", "Cuidado com links que parecem inofensivos: alguns mordem 😄"] },
+    { re: /\b(murcielago|murcielagos|bat|bats|morcego|morcegos)\b/, e: "🦇",
+      es: ["Los murciélagos se orientan con ecolocalización: lanzan un sonido, escuchan el eco y arman un mapa de la oscuridad.", "Es parecido a detectar anomalías en una red: mandas una señal y analizas lo que vuelve."],
+      en: ["Bats find their way with echolocation: they send out a sound, listen to the echo and build a map of the dark.", "It is similar to detecting anomalies in a network: you send a signal and analyze what comes back."],
+      pt: ["Os morcegos se orientam por ecolocalização: emitem um som, escutam o eco e montam um mapa do escuro.", "É parecido com detectar anomalias numa rede: você manda um sinal e analisa o que volta."] },
+    { re: /\b(rana|ranas|sapo|sapos|frog|frogs|toad|toads|perereca|pererecas)\b/, e: "🐸",
+      es: ["Las ranas respiran en parte por la piel, y la rana de los bosques de Norteamérica puede congelarse por completo en invierno y volver a la vida al descongelarse.", "Y saltar de piedra en piedra es como un paquete de datos saltando de router en router: en redes les decimos saltos."],
+      en: ["Frogs breathe partly through their skin, and the North American wood frog can freeze solid in winter and come back to life when it thaws.", "And hopping from rock to rock is like a data packet hopping from router to router: in networking we call them hops."],
+      pt: ["Os sapos respiram em parte pela pele, e o sapo-da-madeira da América do Norte pode congelar por completo no inverno e voltar à vida ao descongelar.", "E pular de pedra em pedra é como um pacote de dados pulando de roteador em roteador: em redes chamamos de saltos."] },
+    { re: /\b(pulpo|pulpos|octopus|polvo|polvos)\b/, e: "🐙",
+      es: ["Los pulpos tienen tres corazones y la mayor parte de sus neuronas están en los brazos, así que cada brazo piensa un poco por su cuenta.", "Eso es computación distribuida, la misma idea de repartir el trabajo entre muchos nodos."],
+      en: ["Octopuses have three hearts and most of their neurons are in their arms, so each arm thinks a bit on its own.", "That is distributed computing, the same idea of spreading the work across many nodes."],
+      pt: ["Os polvos têm três corações e a maior parte dos neurônios está nos braços, então cada braço pensa um pouco por conta própria.", "Isso é computação distribuída, a mesma ideia de repartir o trabalho entre muitos nós."] },
+    { re: /\b(loro|loros|perico|pericos|guacamaya|parrot|parrots|papagaio|papagaios)\b/, e: "🦜",
+      es: ["Los loros pueden imitar voces humanas con mucha fidelidad.", "Hoy la IA también imita voces para estafar: si te piden plata por un audio, cuelga y llama tú al número de siempre."],
+      en: ["Parrots can imitate human voices very faithfully.", "Today AI also clones voices for scams: if someone asks for money in an audio message, hang up and call the usual number yourself."],
+      pt: ["Os papagaios conseguem imitar vozes humanas com muita fidelidade.", "Hoje a IA também clona vozes para golpes: se pedirem dinheiro por áudio, desligue e ligue você mesmo para o número de sempre."] },
+    { re: /\b(lagartija|lagartijas|lagarto|lagartos|iguana|iguanas|lizard|lizards|lagartixa|lagartixas)\b/, e: "🦎",
+      es: ["Muchas lagartijas sueltan la cola para escapar y luego les crece otra.", "Así deberían ser tus datos: con copia de seguridad, para poder regenerarse si algo se pierde."],
+      en: ["Many lizards drop their tail to escape and then grow a new one.", "That is how your data should be: with a backup, so it can regrow if something is lost."],
+      pt: ["Muitas lagartixas soltam o rabo para escapar e depois cresce outro.", "Assim deveriam ser seus dados: com backup, para se regenerar se algo se perder."] }
+  ];
+  var FEEL = [
+    { re: /\b(triste|tristeza|desanimad[oa]|sad|bummed|chatead[oa])\b/,
+      es: "Lamento que te sientas así 💙 Aquí estoy para escucharte. Si es algo pesado que dura varios días, contárselo a alguien de confianza o a un profesional ayuda mucho. ¿Quieres contarme qué pasó?",
+      en: "I am sorry you feel that way 💙 I am here to listen. If it is something heavy that lasts several days, telling someone you trust or a professional helps a lot. Do you want to tell me what happened?",
+      pt: "Sinto muito que você se sinta assim 💙 Estou aqui para ouvir. Se é algo pesado que dura vários dias, contar a alguém de confiança ou a um profissional ajuda muito. Quer me contar o que aconteceu?" },
+    { re: /\b(cansad[oa]|agotad[oa]|tired|sleepy|cansad[oa]s)\b/,
+      es: "Se nota 😮‍💨 Un descanso de verdad vale más que un café. Si puedes, silencia las notificaciones un rato y toma agua. ¿Qué te tiene tan cansado?",
+      en: "It shows 😮‍💨 Real rest beats coffee. If you can, mute notifications for a while and drink some water. What has you so tired?",
+      pt: "Dá para notar 😮‍💨 Descanso de verdade vale mais que café. Se puder, silencie as notificações um pouco e beba água. O que está te deixando tão cansado?" },
+    { re: /\b(aburrid[oa]|aburrimiento|bored|entediad[oa])\b/,
+      es: "¡Eso se arregla! 😄 Prueba el Mini diagnóstico para ver qué tan segura está tu vida digital, o pregúntame cómo funciona internet, qué es un qubit o por qué los mayas contaban en base 20.",
+      en: "That is fixable! 😄 Try the Mini diagnostic to see how safe your digital life is, or ask me how the internet works, what a qubit is or why the Maya counted in base 20.",
+      pt: "Isso tem jeito! 😄 Experimente o Mini diagnóstico para ver o quão segura está sua vida digital, ou pergunte como funciona a internet, o que é um qubit ou por que os maias contavam em base 20." },
+    { re: /\b(feliz|contento|contenta|alegre|emocionad[oa]|happy|glad|excited|animad[oa])\b/,
+      es: "¡Qué buena noticia! 😄 Me alegra mucho. ¿Qué pasó para ponerte así?",
+      en: "That is great news! 😄 I am really glad. What happened to make you feel this way?",
+      pt: "Que ótima notícia! 😄 Fico muito feliz. O que aconteceu para te deixar assim?" },
+    { re: /\b(enojad[oa]|furios[oa]|rabia|molest[oa]|angry|mad|irritated|furious|bravo|brava)\b/,
+      es: "Uf, te entiendo 😤 A veces ayuda respirar hondo un momento antes de responder o decidir algo. ¿Qué fue lo que te molestó?",
+      en: "Ugh, I get it 😤 Sometimes it helps to take a deep breath before replying or deciding something. What annoyed you?",
+      pt: "Poxa, entendo 😤 Às vezes ajuda respirar fundo antes de responder ou decidir algo. O que te irritou?" }
+  ];
+  var ABRE = { es: ["¡Uy! ", "Ja, ", "Qué escena. ", ""], en: ["Whoa! ", "Ha, ", "What a scene. ", ""], pt: ["Nossa! ", "Ha, ", "Que cena. ", ""] };
+  var CIERRE = {
+    es: ["¿Y cómo estuvo la cosa? Cuéntame 🙂", "¿Qué pasó después?", "¿Y tú qué hiciste? 😄"],
+    en: ["And how did it go? Tell me 🙂", "What happened next?", "And what did you do? 😄"],
+    pt: ["E como foi? Me conta 🙂", "O que aconteceu depois?", "E você, o que fez? 😄"]
+  };
+  var ECOS = {
+    es: ["¿{x}? 😮 Cuéntame más, ¿cómo fue?", "Mmm, {x}... me dejaste con curiosidad 🙂 ¿Qué pasó?", "¿{x}? Eso suena a historia 😄 ¿Me la cuentas?"],
+    en: ["{x}? 😮 Tell me more, how was it?", "Hmm, {x}... you made me curious 🙂 What happened?", "{x}? That sounds like a story 😄 Will you tell me?"],
+    pt: ["{x}? 😮 Me conta mais, como foi?", "Hmm, {x}... você me deixou curioso 🙂 O que aconteceu?", "{x}? Isso parece uma história 😄 Me conta?"]
+  };
+  var GENERICO = {
+    es: ["Cuéntame más 🙂 Me gusta aprender de lo que me cuentas.", "Interesante, ¿y qué piensas tú de eso? 🙂", "Va, te leo 😊 ¿Quieres contarme un poco más?"],
+    en: ["Tell me more 🙂 I like learning from what you share.", "Interesting, and what do you think about that? 🙂", "Okay, I am listening 😊 Want to tell me a bit more?"],
+    pt: ["Me conta mais 🙂 Gosto de aprender com o que você diz.", "Interessante, e o que você pensa disso? 🙂", "Beleza, estou ouvindo 😊 Quer me contar um pouco mais?"]
+  };
+  var ECO_RE = {
+    es: /\b(?:vi|veo|tengo|tuve|encontre|escuche|compre|adoro|odio|me gusta|me gustan|me encanta|me encantan|quiero)\s+(?:a\s+)?((?:(?:un|una|unos|unas|el|la|los|las|mi|mis|este|esta)\s+)?[a-zñ]{3,})/,
+    en: /\b(?:i saw|i see|i have|i found|i heard|i bought|i love|i hate|i like|i want)\s+((?:(?:an?|the|some|my)\s+)?[a-z]{3,})/,
+    pt: /\b(?:vi|vejo|tenho|tive|encontrei|ouvi|comprei|adoro|odeio|gosto de|gosto do|gosto da|quero)\s+((?:(?:um|uma|uns|umas|o|a|os|as|meu|minha)\s+)?[a-z]{3,})/
+  };
+  var ECO_STOP = /^(?:(?:un|una|el|la|los|las|the|an?|some|my|um|uma|o|os|as|mi|mis|meu|minha)\s+)?(?:que|para|con|por|como|muy|mas|algo|todo|nada|hoy|ayer|bien|mal|esto|eso|that|this|what|with|very|much|something|nothing|today|isso|isto|muito|mais|hoje|ontem|bem)$/;
+  var ultimo = {};
+  function hashN(s) { var h = 0, i; for (i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973; return h; }
+  function pick(arr, h, key) { var i = h % arr.length; if (ultimo[key] === i) i = (i + 1) % arr.length; ultimo[key] = i; return arr[i]; }
+  function sinRespuesta(t, L) {
+    L = (L === "en" || L === "pt") ? L : "es";
+    var n = norm(t), h = hashN(n), i, m, x;
+    for (i = 0; i < SERES.length; i++) if (SERES[i].re.test(n)) {
+      var s = SERES[i], d = s[L];
+      return pick(ABRE[L], h, "abre") + s.e + " " + d[0] + " " + d[1] + "\n\n" + pick(CIERRE[L], h >> 1, "cierre");
+    }
+    if (!esPreg(n, t)) {
+      for (i = 0; i < FEEL.length; i++) if (FEEL[i].re.test(n)) return FEEL[i][L];
+      for (i = 0; i < PUENTE.length; i++) if (PUENTE[i].re.test(n)) return PUENTE[i].t[L] + "\n\n" + pick(CIERRE[L], h >> 1, "cierre");
+      m = ECO_RE[L].exec(n);
+      if (m && m[1] && !ECO_STOP.test(m[1])) {
+        x = m[1].charAt(0).toUpperCase() + m[1].slice(1);
+        return pick(ECOS[L], h, "eco").replace("{x}", x);
+      }
+      var tip = CONSEJOS[L][h % CONSEJOS[L].length];
+      var base = pick(GENERICO[L], h, "gen");
+      return (h % 3 === 0) ? base + "\n\n" + ({ es: "Por cierto, un consejo útil: ", en: "By the way, a useful tip: ", pt: "A propósito, uma dica útil: " })[L] + tip : base;
+    }
+    return sinRespuestaVieja(t, L);
+  }
+
   var prevLocal = W.localAsk;
   W.localAsk = function (t) {
     var d;
