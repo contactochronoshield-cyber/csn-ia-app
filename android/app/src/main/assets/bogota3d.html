@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Bogotá 3D · Chrono Shield Networks</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:system-ui,Arial,sans-serif;overflow:hidden;touch-action:none}
+canvas{display:block;width:100vw;height:100vh}
+.top{position:fixed;top:0;left:0;right:0;padding:12px 16px;font-size:12px;letter-spacing:.18em;background:linear-gradient(#000d,#0000)}
+.top b{display:block;font-size:18px;letter-spacing:.12em}
+.bot{position:fixed;bottom:0;left:0;right:0;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;background:linear-gradient(#0000,#000e)}
+.logos{display:flex;gap:14px;align-items:center}
+.logos img{height:36px;max-width:120px;object-fit:contain}
+.ph{border:1px solid #ffffff66;padding:6px 10px;font-size:11px;letter-spacing:.1em}
+.credit{font-size:10px;color:#8fa3b8;text-align:right}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="top"><b>BOGOTÁ</b>CAPITAL DE COLOMBIA</div>
+<div class="bot">
+ <div class="logos">
+  <img src="logo-csn.svg" alt="Chrono Shield Networks" onerror="this.outerHTML='<span class=ph>CHRONO SHIELD NETWORKS</span>'">
+  <img src="logo-ccb.svg" alt="Cámara de Comercio de Bogotá" onerror="this.remove()">
+ </div>
+ <div class="credit" id="cr"></div>
+</div>
+<script src="bogota-edif.js"></script>
+<script>
+(function(){
+var cv=document.getElementById('c'),g=cv.getContext('2d'),W=0,H=0,D=Math.min(window.devicePixelRatio||1,2);
+function size(){W=window.innerWidth;H=window.innerHeight;cv.width=W*D;cv.height=H*D;g.setTransform(D,0,0,D,0,0);}
+size();window.addEventListener('resize',size);
+var LAT0=4.6375,LON0=-74.0675,KX=111320*Math.cos(LAT0*Math.PI/180),KY=110574,VZ=2.2;
+var LUG=[['Plaza de Bolívar',4.5981,-74.0760],['Monserrate',4.6059,-74.0560],['Parque de la 93',4.6766,-74.0482]];
+var B=(window.BOGOTA_EDIF||[]).slice(0,3000);
+document.getElementById('cr').textContent=B.length?'Edificios © colaboradores de OpenStreetMap (ODbL)':'Vista base · edificios próximamente';
+var yaw=0.6,pit=0.62,dist=9500,auto=true,idle=0,drag=null,pin=0;
+var cy,sy,cp,sp,F,SX=new Float32Array(8),SY=new Float32Array(8);
+function P(i,x,y,z){var X=x*cy-y*sy,Y=x*sy+y*cy,d=dist+Y*cp-z*sp;if(d<150)return false;var k=F/d;SX[i]=W/2+X*k;SY[i]=H*0.56-(Y*sp+z*cp)*k;return true;}
+function frame(){
+ if(!auto&&performance.now()-idle>4000)auto=true;
+ if(auto)yaw+=0.0025;
+ cy=Math.cos(yaw);sy=Math.sin(yaw);cp=Math.cos(pit);sp=Math.sin(pit);F=Math.min(W,H*0.9)*1.25;
+ g.fillStyle='#000';g.fillRect(0,0,W,H);
+ var i,k,R=6000,S=500;
+ g.lineWidth=1;g.strokeStyle='rgba(255,40,55,.5)';g.beginPath();
+ for(i=-R;i<=R;i+=S){
+  if(P(0,i,-R,0)&&P(1,i,R,0)){g.moveTo(SX[0],SY[0]);g.lineTo(SX[1],SY[1]);}
+  if(P(0,-R,i,0)&&P(1,R,i,0)){g.moveTo(SX[0],SY[0]);g.lineTo(SX[1],SY[1]);}
+ }
+ g.stroke();
+ g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=0.7;g.beginPath();
+ for(i=0;i<B.length;i++){
+  var e=B[i],x0=e[0]-e[2]/2,x1=e[0]+e[2]/2,y0=e[1]-e[3]/2,y1=e[1]+e[3]/2,z=e[4]*VZ;
+  if(P(0,x0,y0,0)&&P(1,x1,y0,0)&&P(2,x1,y1,0)&&P(3,x0,y1,0)&&P(4,x0,y0,z)&&P(5,x1,y0,z)&&P(6,x1,y1,z)&&P(7,x0,y1,z)){
+   g.moveTo(SX[4],SY[4]);g.lineTo(SX[5],SY[5]);g.lineTo(SX[6],SY[6]);g.lineTo(SX[7],SY[7]);g.lineTo(SX[4],SY[4]);
+   for(k=0;k<4;k++){g.moveTo(SX[k],SY[k]);g.lineTo(SX[k+4],SY[k+4]);}
+  }
+ }
+ g.stroke();
+ g.font='12px system-ui,Arial,sans-serif';
+ for(i=0;i<LUG.length;i++){
+  var x=(LUG[i][2]-LON0)*KX,y=(LUG[i][1]-LAT0)*KY;
+  if(P(0,x,y,0)&&P(1,x,y,900)){
+   g.strokeStyle='#ff2d3d';g.lineWidth=2;g.beginPath();g.moveTo(SX[0],SY[0]);g.lineTo(SX[1],SY[1]);g.stroke();
+   g.fillStyle='#ff2d3d';g.beginPath();g.arc(SX[1],SY[1],4,0,6.2832);g.fill();
+   g.fillStyle='#fff';g.fillText(LUG[i][0],SX[1]+8,SY[1]+4);
+  }
+ }
+ requestAnimationFrame(frame);
+}
+function dd(e){var a=e.touches[0],b=e.touches[1];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);}
+cv.addEventListener('touchstart',function(e){auto=false;idle=performance.now();
+ if(e.touches.length===1)drag=[e.touches[0].clientX,e.touches[0].clientY];
+ else if(e.touches.length===2){drag=null;pin=dd(e);}},{passive:true});
+cv.addEventListener('touchmove',function(e){e.preventDefault();idle=performance.now();
+ if(e.touches.length===1&&drag){var t=e.touches[0];yaw+=(t.clientX-drag[0])*0.006;pit=Math.max(0.15,Math.min(1.45,pit+(t.clientY-drag[1])*0.004));drag=[t.clientX,t.clientY];}
+ else if(e.touches.length===2){var n=dd(e);if(pin>0&&n>0)dist=Math.max(1500,Math.min(16000,dist*pin/n));pin=n;}
+},{passive:false});
+cv.addEventListener('touchend',function(){drag=null;idle=performance.now();},{passive:true});
+cv.addEventListener('wheel',function(e){e.preventDefault();dist=Math.max(1500,Math.min(16000,dist*(e.deltaY>0?1.08:0.92)));auto=false;idle=performance.now();},{passive:false});
+requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
