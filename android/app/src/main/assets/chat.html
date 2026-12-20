@@ -192,7 +192,7 @@ Consultar sobre Chrono Offline Guide
 </button>
 </div>
 </div>
-<div class="tab" id="t-web"><div id="web-bar" style="border-top:0;border-bottom:1px solid var(--line)"><input id="wq" aria-label="Buscar en internet" placeholder="Buscar en internet"><button aria-label="Buscar" onclick="web()">&#8594;</button></div><iframe id="bf" src="about:blank"></iframe></div>
+<div class="tab" id="t-web"><div id="web-bar" style="border-top:0;border-bottom:1px solid var(--line)"><input id="wq" aria-label="Buscar en internet" placeholder="Buscar en internet"><button aria-label="Buscar" onclick="web()">&#8594;</button></div><div id="bf" aria-live="polite"></div></div>
 <div class="tab" id="t-cubo" aria-label="Cubo 3D Chrono"></div>
 <div id="sr" aria-hidden="true" onclick="if(event.target===this)closeCSNSettings()">
 <div id="sp" class="csn-settings">
@@ -495,7 +495,7 @@ function ask(t) {
   csnChatHistory.splice(0,csnChatHistory.length-24);
  }
 
- if(window.ChronoNetworkBrain &&
+ if(false && window.ChronoNetworkBrain &&
     typeof window.ChronoNetworkBrain.chat === 'function'){
   var id='csn_chat_'+Date.now()+'_'+Math.floor(Math.random()*100000);
   csnPendingRequests[id]=t;
@@ -586,7 +586,7 @@ window.onChronoNetworkBrainResult=function(id,success,value){
 function send(){var t=Q.value.trim();if(!t)return;Q.value='';ask(t)}
 Q.addEventListener('keypress',function(e){if(e.key==='Enter')send()});
 function tab(n){['chat','red','nodo','pro','web','guide','cubo'].forEach(function(x){document.getElementById('t-'+x).classList.toggle('on',x===n);document.getElementById('n-'+x).classList.toggle('on',x===n)});if(n==='cubo'&&window.CuboUI)window.CuboUI.montar()}
-function web(){var q=document.getElementById('wq').value.trim();if(q)document.getElementById('bf').src='https://lite.duckduckgo.com/lite/?q='+encodeURIComponent(q)}
+function web(){var q=document.getElementById('wq').value.trim();if(q)window.location.href='https://lite.duckduckgo.com/lite/?q='+encodeURIComponent(q)}
 function clr(){M.innerHTML='';add('Conversación borrada. ¿En qué te ayudo?','bot');document.getElementById('sr').style.display='none'}
 var QC=['Qué es una red privada','Conectar mi computador','Nuestros repos','Precios'];
 QC.forEach(function(t){var b=document.createElement('button');b.textContent=t;b.onclick=function(){ask(t)};document.getElementById('qc').appendChild(b)});

@@ -173,6 +173,9 @@ class ChronoNetworkBrainBridge(
      */
     @JavascriptInterface
     fun chat(message: String, historyJson: String, callbackId: String) {
+        if (!callbackId.matches(Regex("[A-Za-z0-9_-]{1,64}"))) return
+        if (message.isBlank() || message.length > 4000) return
+
         thread {
             var connection: HttpURLConnection? = null
             try {
@@ -180,8 +183,13 @@ class ChronoNetworkBrainBridge(
                     throw IllegalStateException("Backend CSN IA no configurado")
                 }
 
-                val url = URL("$"+"csnChatBaseUrl/chat")
+                val url = URL("${csnChatBaseUrl.trimEnd('/')}/chat")
+                if (url.protocol != "https" || url.host.isNullOrBlank()) {
+                    throw IllegalStateException("Solo se permiten conexiones HTTPS válidas")
+                }
+
                 connection = url.openConnection() as HttpURLConnection
+                connection.instanceFollowRedirects = false
                 connection.requestMethod = "POST"
                 connection.connectTimeout = 15000
                 connection.readTimeout = 60000
@@ -189,14 +197,19 @@ class ChronoNetworkBrainBridge(
                 connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
                 connection.setRequestProperty("Accept", "application/json")
 
-                val history = try {
-                    JSONArray(historyJson)
+                val receivedHistory = try {
+                    JSONArray(historyJson.take(16000))
                 } catch (_: Exception) {
                     JSONArray()
                 }
 
+                val history = JSONArray()
+                for (i in 0 until minOf(receivedHistory.length(), 20)) {
+                    history.put(receivedHistory.opt(i))
+                }
+
                 val payload = JSONObject()
-                    .put("message", message.take(4000))
+                    .put("message", message)
                     .put("history", history)
 
                 connection.outputStream.use {
@@ -204,15 +217,25 @@ class ChronoNetworkBrainBridge(
                 }
 
                 val code = connection.responseCode
-                val stream = if (code in 200..299) {
-                    connection.inputStream
-                } else {
-                    connection.errorStream
+                if (code !in 200..299) {
+                    throw IllegalStateException("Backend HTTP $code")
                 }
 
-                val raw = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
-                if (code !in 200..299) {
-                    throw IllegalStateException("Backend HTTP $"+ "code")
+                val stream = connection.inputStream
+                val raw = stream.use { input ->
+                    val output = java.io.ByteArrayOutputStream()
+                    val buffer = ByteArray(4096)
+                    var total = 0
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        if (total > 1_048_576) {
+                            throw IllegalStateException("Respuesta del backend demasiado grande")
+                        }
+                        output.write(buffer, 0, count)
+                    }
+                    output.toString("UTF-8")
                 }
 
                 val parsed = JSONObject(raw)
@@ -222,12 +245,12 @@ class ChronoNetworkBrainBridge(
                 }
 
                 val envelope = JSONObject()
-                    .put("response", answer)
+                    .put("response", answer.take(20000))
                     .put("sources_used", parsed.optJSONArray("sources_used") ?: JSONArray())
 
                 val quotedId = JSONObject.quote(callbackId)
                 val quotedValue = JSONObject.quote(envelope.toString())
-                val script = "window.onChronoChatResult && window.onChronoChatResult($"+ "quotedId,true,$"+ "quotedValue);"
+                val script = "window.onChronoChatResult && window.onChronoChatResult($quotedId,true,$quotedValue);"
 
                 webView.post {
                     webView.evaluateJavascript(script, null)
@@ -239,7 +262,7 @@ class ChronoNetworkBrainBridge(
 
                 val quotedId = JSONObject.quote(callbackId)
                 val quotedValue = JSONObject.quote(error)
-                val script = "window.onChronoChatResult && window.onChronoChatResult($"+ "quotedId,false,$"+ "quotedValue);"
+                val script = "window.onChronoChatResult && window.onChronoChatResult($quotedId,false,$quotedValue);"
 
                 webView.post {
                     webView.evaluateJavascript(script, null)

@@ -76,15 +76,10 @@
     mostrar(o.box, o.M);
   }
   function fallback(t, L, cercanos) {
-    var o = caja(); if (!o) return;
-    (cercanos || []).slice(0, 3).forEach(function (c) { boton(o.box, c.titulo, function () { abrirCapitulo(c.id, c.titulo, L); }); });
-    boton(o.box, '📚 ' + TXT[L].libros, function () { mostrarIndice(L); });
-    var a = document.createElement('a');
-    a.textContent = TXT[L].enviar; a.style.cssText = ESTILO + ';text-decoration:none;display:inline-block';
-    a.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(TXT[L].asunto) + '&body=' + encodeURIComponent(TXT[L].cuerpo + t);
-    o.box.appendChild(a);
-    mostrar(o.box, o.M);
-  }
+      // La biblioteca permanece disponible bajo petición del usuario.
+      // No mostrar sugerencias de libros ni correos automáticamente.
+      return;
+    }
 
   /* ---------- validación de la biblioteca curada vieja (español) ---------- */
   function validada(t, res) {
@@ -373,7 +368,7 @@
     if (/^(libros|biblioteca|books|library|livros|ver los libros|ver libros)$/.test(n)) {
       setTimeout(function () { mostrarIndice(d.L); }, 150); return;
     }
-    if (d.tipo === 'libro') {
+    if (false && d.tipo === 'libro') {
       setTimeout(function () { W.add(d.b.texto, 'bot'); chipsRel(d.b.relacionados, d.L); }, 180);
       return;
     }

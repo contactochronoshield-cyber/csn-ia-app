@@ -48,9 +48,25 @@
   window.reply = function (raw) { return resolver(raw).texto; };
   window.localAsk = function (t) {
     setTimeout(function () {
+      // Priorizar el motor conversacional integrado.
+      if (window.CSNConversacion &&
+          typeof window.CSNConversacion.manejar === "function") {
+        try {
+          window.CSNConversacion.manejar(t);
+          return;
+        } catch (e) {
+          console.warn("CSNConversacion: usando respaldo local.", e);
+        }
+      }
+
+      // Respaldo: biblioteca y conocimiento local.
       var r = resolver(t);
-      add(r.texto, "bot");
-      chips(r.relacionados);
+      if (r && r.texto) {
+        add(r.texto, "bot");
+        chips(r.relacionados);
+      } else {
+        add("No tengo suficiente información para responder con seguridad.", "bot");
+      }
     }, 180);
   };
 })();

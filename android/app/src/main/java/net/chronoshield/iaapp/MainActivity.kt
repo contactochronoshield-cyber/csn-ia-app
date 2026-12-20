@@ -147,6 +147,12 @@ class MainActivity : AppCompatActivity() {
                 allowFileAccessFromFileURLs = false
                 allowUniversalAccessFromFileURLs = false
                 javaScriptCanOpenWindowsAutomatically = false
+                allowContentAccess = false
+                setSupportMultipleWindows(false)
+                mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    safeBrowsingEnabled = true
+                }
             }
 
             browser.setLayerType(
@@ -171,10 +177,11 @@ class MainActivity : AppCompatActivity() {
                         } catch (_: Exception) { }
                         return true
                     }
-                    if (uri.scheme == "https" || uri.scheme == "http") {
+                    if (uri.scheme == "https") {
                         return openExternalUrl(uri.toString())
                     }
-                    return false
+                    // Bloquear navegación principal HTTP y esquemas no autorizados.
+                    return true
                 }
             }
 
@@ -497,7 +504,7 @@ class MainActivity : AppCompatActivity() {
     private fun openExternalUrl(url: String): Boolean {
         return try {
             val uri = Uri.parse(url)
-            if (uri.scheme == "https" || uri.scheme == "http") {
+            if (uri.scheme == "https" && !uri.host.isNullOrBlank()) {
                 startActivity(Intent(Intent.ACTION_VIEW, uri))
                 true
             } else {
