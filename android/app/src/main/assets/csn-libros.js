@@ -162,7 +162,7 @@
     var X = { es: ['Libro', 'Capítulo'], en: ['Book', 'Chapter'], pt: ['Livro', 'Capítulo'] }[L] || ['Libro', 'Capítulo'];
     var L2 = (c.x && c.x[L]) ? L : (c.x && c.x.es ? 'es' : 'en');
     var nota = (L2 !== L) ? { es: '', en: '(This chapter is only available in Spanish for now.)\n', pt: '(Este capítulo por enquanto só está em espanhol.)\n' }[L] || '' : '';
-    return nota + enIdioma(c.x, L2) + '\n\n📖 ' + X[0] + ': ' + enIdioma(b.titulo, L) + ' · ' + X[1] + ': ' + enIdioma(c.t, L);
+    return nota + enIdioma(c.x, L2);
   }
 
   function porId(id) { for (var i = 0; i < CAPS.length; i++) if (CAPS[i].cap.id === id) return CAPS[i]; return null; }

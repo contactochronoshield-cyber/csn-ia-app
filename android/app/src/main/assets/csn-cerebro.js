@@ -12,19 +12,19 @@
 
   var TXT = {
     es: {
-      no: 'No encontré en mi biblioteca una respuesta segura para eso, y prefiero no inventarla. 📚\n\nPuedes reformular con otras palabras o elegir un tema cercano. Funciono sin internet con libros de computación, programación, redes y ciberseguridad, y sigo creciendo.',
+      no: 'No tengo una respuesta segura para eso, y prefiero no inventarla. 🙂\n\nPuedes reformular con otras palabras o elegir un tema cercano. Funciono sin internet con libros de computación, programación, redes y ciberseguridad, y sigo creciendo.',
       cerca: 'Temas cercanos:', libros: 'Ver los libros', enviar: '✉️ Enviar esta pregunta a CSN para que la agreguemos',
       asunto: 'Pregunta para la biblioteca de CSN IA', cuerpo: 'Hola CSN, mi pregunta no tuvo respuesta en la app:\n\n',
       indice: 'Libros de la biblioteca:', cap: 'Capítulos'
     },
     en: {
-      no: 'I could not find a reliable answer in my library, and I would rather not make one up. 📚\n\nTry rephrasing, or pick a nearby topic. I work offline with books on computing, programming, networking and cybersecurity, and I keep growing.',
+      no: 'I could not find a reliable answer in my library, and I would rather not make one up. 🙂\n\nTry rephrasing, or pick a nearby topic. I work offline with books on computing, programming, networking and cybersecurity, and I keep growing.',
       cerca: 'Nearby topics:', libros: 'See the books', enviar: '✉️ Send this question to CSN so we add it',
       asunto: 'Question for the CSN AI library', cuerpo: 'Hi CSN, my question had no answer in the app:\n\n',
       indice: 'Books in the library:', cap: 'Chapters'
     },
     pt: {
-      no: 'Não encontrei na minha biblioteca uma resposta segura para isso, e prefiro não inventar. 📚\n\nTente reformular com outras palavras ou escolha um tema próximo. Funciono offline com livros de computação, programação, redes e cibersegurança, e continuo crescendo.',
+      no: 'Não encontrei na minha biblioteca uma resposta segura para isso, e prefiro não inventar. 🙂\n\nTente reformular com outras palavras ou escolha um tema próximo. Funciono offline com livros de computação, programação, redes e cibersegurança, e continuo crescendo.',
       cerca: 'Temas próximos:', libros: 'Ver os livros', enviar: '✉️ Enviar esta pergunta à CSN para adicionarmos',
       asunto: 'Pergunta para a biblioteca da CSN IA', cuerpo: 'Olá CSN, minha pergunta não teve resposta no app:\n\n',
       indice: 'Livros da biblioteca:', cap: 'Capítulos'
@@ -59,6 +59,33 @@
     lista.forEach(function (c) { boton(o.box, c.titulo, function () { abrirCapitulo(c.id, c.titulo, L); }); });
     mostrar(o.box, o.M);
   }
+  /* CSN_PAGINAS_V190: páginas internas (Bogotá 3D, IA en tu teléfono) */
+  function abrirPagina(url) {
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:#000';
+    var f = document.createElement('iframe');
+    f.src = url;
+    f.style.cssText = 'border:0;width:100%;height:100%';
+    var x = document.createElement('button');
+    x.textContent = '✕';
+    x.setAttribute('aria-label', 'Cerrar');
+    x.style.cssText = 'position:absolute;top:10px;right:12px;z-index:2;width:40px;height:40px;border-radius:20px;border:0;background:rgba(12,27,44,.85);color:#fff;font-size:18px';
+    x.onclick = function () { if (d.parentNode) d.parentNode.removeChild(d); };
+    d.appendChild(f); d.appendChild(x); document.body.appendChild(d);
+  }
+  var PAG = [
+    { re: /\bbogota\b/, u: 'bogota3d.html', t: { es: '🏙️ Ver Bogotá en 3D', en: '🏙️ See Bogotá in 3D', pt: '🏙️ Ver Bogotá em 3D' } },
+    { re: /\b(ia edge|ia local|npu|mega centros?|centros? de datos|data centers?|openai|chatgpt|ia soberana|revolucion)\b/, u: 'ia-revolucion.html', t: { es: '📱 La IA en tu teléfono', en: '📱 AI on your phone', pt: '📱 A IA no seu celular' } }
+  ];
+  function chipsPaginas(n, L) {
+    L = (L === 'en' || L === 'pt') ? L : 'es';
+    var items = PAG.filter(function (p) { return p.re.test(n); });
+    if (!items.length) return;
+    var o = caja(); if (!o) return;
+    items.forEach(function (p) { boton(o.box, p.t[L], function () { abrirPagina(p.u); }); });
+    mostrar(o.box, o.M);
+  }
+
   function mostrarIndice(L) {
     W.add(TXT[L].indice, 'bot');
     var o = caja(); if (!o) return;
@@ -174,9 +201,9 @@
     pt: 'Interessante 🙂 Não tenho um tema na biblioteca sobre isso, mas deixo uma dica útil: '
   };
   var PRE = {
-    es: 'Eso se sale de lo que puedo responder con seguridad, y prefiero no inventarlo. 📚 Mientras tanto, un consejo útil: ',
-    en: 'That is outside what I can answer reliably, and I would rather not make it up. 📚 Meanwhile, a useful tip: ',
-    pt: 'Isso foge do que consigo responder com segurança, e prefiro não inventar. 📚 Enquanto isso, uma dica útil: '
+    es: 'Eso se sale de lo que puedo responder con seguridad, y prefiero no inventarlo. 🙂 Mientras tanto, un consejo útil: ',
+    en: 'That is outside what I can answer reliably, and I would rather not make it up. 🙂 Meanwhile, a useful tip: ',
+    pt: 'Isso foge do que consigo responder com segurança, e prefiro não inventar. 🙂 Enquanto isso, uma dica útil: '
   };
   var PUENTE = [
     { re: /\b(rana|ranas|sapo|sapos|rio|rios|frog|frogs|toad|river|perereca)\b/, t: {
@@ -363,9 +390,10 @@
     var d;
     try { d = decidir(t); } catch (e) { return prevLocal.apply(this, arguments); }
     var n = norm(t);
+    setTimeout(function () { try { chipsPaginas(n, d.L); } catch (e) {} }, 450);
     var cc = charlaCorta(t);
     if (cc) { setTimeout(function () { W.add(cc.texto, 'bot'); }, 180); return; }
-    if (/^(libros|biblioteca|books|library|livros|ver los libros|ver libros)$/.test(n)) {
+    if (/^$a/.test(n)) {
       setTimeout(function () { mostrarIndice(d.L); }, 150); return;
     }
     if (false && d.tipo === 'libro') {
