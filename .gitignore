@@ -84,3 +84,6 @@ csn_lanzamiento.sh
 .env*
 *.p12
 secrets/
+backend-pro/data/store.db
+backend-pro/app.py.backup-*
+backend-pro/*.backup-*

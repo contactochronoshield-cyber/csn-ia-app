@@ -57,7 +57,7 @@ initialize_db()
 
 
 def authenticate_client(
-    client_id: str = Header(alias="X-CSN-Client-ID"),
+    header_client_id: str = Header(alias="X-CSN-Client-ID"),
     authorization: Optional[str] = Header(default=None)
 ):
     """
@@ -71,7 +71,7 @@ def authenticate_client(
     except json.JSONDecodeError:
         raise HTTPException(503, "Configuración de autenticación inválida.")
 
-    expected = tokens.get(client_id)
+    expected = tokens.get(header_client_id)
 
     if not expected:
         raise HTTPException(503, "El cliente no tiene credenciales configuradas.")
@@ -84,7 +84,7 @@ def authenticate_client(
     if not secrets.compare_digest(str(expected), supplied):
         raise HTTPException(401, "Credenciales inválidas.")
 
-    return client_id
+    return header_client_id
 
 
 class NodeReport(BaseModel):

@@ -1,0 +1,40 @@
+{
+  "currency": "USD",
+  "home_country": "CO",
+  "lead_time_weeks": "por definir",
+  "products": {
+    "pocket-node": {
+      "name": "CSN Pocket Node (ESP32-S3)",
+      "price_usd": null,
+      "radio_regions": [
+        "US915",
+        "AU915",
+        "EU868"
+      ]
+    },
+    "kit-ciberdefensa": {
+      "name": "Kit Ciberdefensa CSN",
+      "price_usd": null,
+      "radio_regions": []
+    }
+  },
+  "shipping_usd": {
+    "CO": null
+  },
+  "plans": [
+    {
+      "id": "csn-pro-mensual",
+      "name": "CSN Pro mensual",
+      "price_usd": 2.99,
+      "price_cop": 12900,
+      "billing": "google_play"
+    },
+    {
+      "id": "csn-pro-anual",
+      "name": "CSN Pro anual",
+      "price_usd": null,
+      "price_cop": null,
+      "billing": "google_play"
+    }
+  ]
+}
