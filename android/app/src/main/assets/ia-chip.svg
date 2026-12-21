@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-label="Chip de celular con CPU, GPU y NPU">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071a2b"/><stop offset="1" stop-color="#0b2236"/></linearGradient>
+<filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+<pattern id="pt" width="16" height="16" patternUnits="userSpaceOnUse"><rect x="5" y="0" width="6" height="12" fill="#8fa3b8"/></pattern>
+<pattern id="pl" width="16" height="16" patternUnits="userSpaceOnUse"><rect x="0" y="5" width="12" height="6" fill="#8fa3b8"/></pattern>
+</defs>
+<rect width="480" height="320" fill="url(#bg)"/>
+<g stroke="#164e63" stroke-width="1.5" fill="none"><path d="M0 70h128M0 110h128M0 150h128M0 190h128M352 70h128M352 110h128M352 150h128M352 190h128"/></g>
+<g fill="#22d3ee"><circle cx="0" cy="70" r="3"/><circle cx="0" cy="150" r="3"/><circle cx="480" cy="110" r="3"/><circle cx="480" cy="190" r="3"/></g>
+<rect x="152" y="36" width="176" height="12" fill="url(#pt)"/>
+<rect x="152" y="252" width="176" height="12" fill="url(#pt)"/>
+<rect x="128" y="62" width="12" height="176" fill="url(#pl)"/>
+<rect x="340" y="62" width="12" height="176" fill="url(#pl)"/>
+<rect x="140" y="48" width="200" height="204" rx="8" fill="#0c1b2c" stroke="#3d5169" stroke-width="2"/>
+<rect x="156" y="64" width="168" height="172" rx="4" fill="#07111f" stroke="#22d3ee" stroke-width="1.5"/>
+<rect x="166" y="74" width="74" height="52" rx="4" fill="#1d4ed8"/>
+<rect x="250" y="74" width="64" height="52" rx="4" fill="#0e7490"/>
+<rect x="166" y="136" width="96" height="90" rx="6" fill="#22d3ee" filter="url(#glow)" opacity=".75"/>
+<rect x="166" y="136" width="96" height="90" rx="6" fill="#22d3ee"/>
+<rect x="272" y="136" width="42" height="90" rx="4" fill="#334155"/>
+<g font-family="system-ui,Arial,sans-serif" font-weight="700" text-anchor="middle">
+<text x="203" y="105" fill="#fff" font-size="14">CPU</text>
+<text x="282" y="105" fill="#fff" font-size="14">GPU</text>
+<text x="214" y="176" fill="#04131f" font-size="22">NPU</text>
+<text x="214" y="196" fill="#04131f" font-size="10" font-weight="600">redes neuronales</text>
+<text x="293" y="185" fill="#cbd5e1" font-size="12">RAM</text>
+</g>
+<g transform="translate(404 8) scale(.7)" fill="none" stroke="#22d3ee" stroke-width="3"><path d="M32 4 56 14v17c0 15-10 25-24 30C18 56 8 46 8 31V14Z"/><path d="M16 32c6-12 14-12 16 0s10 12 16 0M16 32c6 12 14 12 16 0s10-12 16 0"/></g>
+<text x="40" y="288" fill="#e6eef7" font-family="system-ui,Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="1.5">CHIP DE TU CELULAR</text>
+<text x="40" y="306" fill="#8fa3b8" font-family="system-ui,Arial,sans-serif" font-size="12">IA pequeña y especializada, en tu bolsillo</text>
+</svg>
