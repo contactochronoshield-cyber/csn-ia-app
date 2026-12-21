@@ -79,3 +79,5 @@ csn_lanzamiento.sh
 *.backup-*
 *.jks
 *.keystore
+.csn-backups/
+*.bak*
