@@ -1,17 +1,25 @@
 <div align="center">
 
-<img src="docs/img/social-preview.png" alt="CSN IA: detector de golpes e aprendizado de cibersegurança para Android" width="100%">
+<img src="docs/images/csn-ia-banner.svg" alt="CSN IA — Chrono Shield Networks" width="100%">
 
 # CSN IA
 
-### Identifique golpes e aprenda cibersegurança no Android. Sem rastreadores, funciona sem internet.
+### Cibersegurança, privacidade e aprendizado digital no Android.
 
-[![Última versão](https://img.shields.io/github/v/release/contactochronoshield-cyber/csn-ia-app?label=vers%C3%A3o&color=2563eb)](../../releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/contactochronoshield-cyber/csn-ia-app/total?color=16a34a)](../../releases)
-[![Licença](https://img.shields.io/github/license/contactochronoshield-cyber/csn-ia-app?label=licen%C3%A7a)](LICENSE)
-![Android 7+](https://img.shields.io/badge/Android-7.0%2B-3DDC84)
+**Um projeto da Chrono Shield Networks**
 
-**[⬇️ Baixar o APK mais recente](../../releases/latest)** · [Español](README.md) · [English](README.en.md) · [Site](https://chronoshieldnetworks.com)
+[Español](README.md) · [English](README.en.md) · [Português](README.pt.md) · [Українська](README.uk.md)
+
+[Repositório](https://github.com/contactochronoshield-cyber/csn-ia-app) ·
+[Organização](https://github.com/contactochronoshield-cyber) ·
+[Site](https://chronoshieldnetworks.com)
+
+[Chrono Shield Networks no LinkedIn](https://www.linkedin.com/in/chrono-systems-a55a503a0/) ·
+[Colaborador do projeto](https://www.linkedin.com/in/sokolyk-vasyl/)
+
+![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-3DDC84)
+![Versão](https://img.shields.io/badge/versão-1.9.1-2563eb)
+![Licença](https://img.shields.io/github/license/contactochronoshield-cyber/csn-ia-app)
 
 </div>
 
@@ -19,41 +27,115 @@
 
 ## O que é a CSN IA?
 
-A CSN IA é um app Android gratuito e de código aberto, feito em Bogotá, Colômbia, pela [Chrono Shield Networks](https://chronoshieldnetworks.com). Ajuda você a **reconhecer phishing e golpes por mensagem** e ensina cibersegurança e redes em linguagem simples. A assistente, o analisador de golpes e o laboratório funcionam **no seu celular**.
+CSN IA é um aplicativo Android desenvolvido pela **Chrono Shield Networks**, empresa registrada na Câmara de Comércio de Bogotá, Colômbia.
 
-<table>
-<tr>
-<td align="center" width="33%"><img src="docs/img/captura-analizador.png" alt="Analisador de mensagens suspeitas" width="240"><br><b>É golpe?</b><br>Cole um SMS ou WhatsApp</td>
-<td align="center" width="33%"><img src="docs/img/captura-idiomas.png" alt="Responde em português, inglês e espanhol" width="240"><br><b>Fala seu idioma</b><br>Português, inglês, espanhol</td>
-<td align="center" width="33%"><img src="docs/img/captura-cubo.png" alt="Cubo Cifrado 3D" width="240"><br><b>Cubo Cifrado 3D</b><br>Um jogo que ensina criptografia</td>
-</tr>
-</table>
+O projeto reúne assistência digital, orientação em cibersegurança, recursos voltados à privacidade, aprendizado interativo e visualização geográfica.
+
+Seu objetivo é tornar o conhecimento sobre tecnologia, redes e segurança digital mais acessível.
 
 ## Recursos
 
-- 🛡️ **Analisador de golpes**: detecta urgência, ameaças, links que imitam bancos, "parente em apuros", encomenda retida e pedidos de código. Roda localmente: **a mensagem não é enviada a nenhum servidor.**
-- 💬 **Assistente de cibersegurança**: phishing, SIM swap, senhas, 2FA, ransomware, Wi-Fi, VPN, celular roubado e o que fazer depois de um golpe (mais de 200 temas).
-- 🌎 **Responde no idioma em que você escreve**: português, inglês ou espanhol.
-- 🧪 **Chrono Lab**: terminal simulado, lições, desafios e Cubo Cifrado 3D.
+| Módulo | Descrição |
+|---|---|
+| Assistente CSN IA | Orientação sobre cibersegurança, redes e tecnologia. |
+| Biblioteca local | Respostas baseadas em conteúdos armazenados no dispositivo. |
+| Análise de mensagens | Ajuda a identificar sinais comuns de phishing, falsificação de identidade e fraude. |
+| Chrono Lab | Ambiente educacional interativo e exercícios. |
+| Bogotá 3D | Visualização geográfica tridimensional. |
+| Tinta Cifrada | Experiência criativa que transforma frases em designs visuais. |
+| Aprendizado tecnológico | Conteúdos sobre redes, privacidade e segurança digital. |
 
-## Instalação
+A disponibilidade dos recursos depende da versão do aplicativo, dos módulos instalados e da conectividade. A análise automatizada não garante a identificação de todas as fraudes.
 
-1. Baixe o `.apk` em [Releases](../../releases/latest).
-2. Verifique: `sha256sum -c SHA256SUMS-apk.txt`
-3. Instale (o Android pedirá permissão para instalar desta fonte). Requer Android 7.0+.
+## Imagens do projeto
 
-## Limites, com honestidade
+### Analisador de mensagens
+![Analisador de mensagens](docs/img/captura-analizador.png)
 
-- **Não é um modelo de linguagem rodando no celular.** Hoje responde com uma biblioteca de conhecimento revisada e regras de segurança, e avisa quando não sabe.
-- O analisador usa regras e não é infalível. Na dúvida, ligue para o número oficial do seu banco.
-- O Cubo Cifrado é educativo, não para segredos reais.
+### Experiência multilíngue
+![Interface multilíngue](docs/img/captura-idiomas.png)
 
-## Privacidade
+### Cubo educativo
+![Cubo interativo](docs/img/captura-cubo.png)
 
-Sem anúncios, sem análise de terceiros, sem SDKs do Google. Permissões: `INTERNET` e `LOCALIZAÇÃO` (só se você usar o acompanhante de orientação; opcional). Veja [`PRIVACY.md`](PRIVACY.md).
+## Idiomas
 
-## Contribuir
+A interface do aplicativo inclui opções em espanhol, inglês, português e estoniano.
 
-⭐ Dê uma estrela · 🐛 [abra um issue](../../issues) · 🌎 ajude a traduzir a biblioteca · [`CONTRIBUTING.md`](CONTRIBUTING.md). Licença GPL-3.0-or-later.
+A documentação deste repositório também está disponível em ucraniano.
 
-<sub>**Palavras-chave:** app para detectar golpes, detector de phishing Android, como saber se uma mensagem é golpe, cibersegurança para iniciantes, assistente offline, app de segurança de código aberto, golpe no WhatsApp, SIM swap.</sub>
+## Requisitos
+
+- Android 7.0 ou superior.
+- Versão mínima declarada: API 24.
+- Acesso à Internet para recursos que dependem de serviços externos.
+
+## Instalação e compilação
+
+Clone o repositório:
+
+```bash
+git clone https://github.com/contactochronoshield-cyber/csn-ia-app.git
+cd csn-ia-app
+```
+
+O projeto utiliza Gradle e possui compilações automatizadas por meio do GitHub Actions.
+
+Consulte a aba **Actions** do repositório para verificar as execuções e os artefatos disponíveis.
+
+Consulte a documentação do projeto para conhecer os requisitos e as instruções de compilação.
+
+## Arquitetura e privacidade
+
+CSN IA combina recursos locais com funcionalidades que podem utilizar serviços externos.
+
+Princípios do projeto:
+
+- Priorizar o processamento local quando possível.
+- Evitar solicitações externas desnecessárias.
+- Documentar os recursos que exigem conectividade.
+- Não incluir credenciais ou chaves privadas no repositório.
+- Revisar as alterações antes de publicar novas versões.
+
+Consulte [PRIVACY.md](PRIVACY.md) e [SECURITY.md](SECURITY.md).
+
+## Segurança
+
+Se encontrar uma vulnerabilidade, não publique credenciais, dados pessoais ou detalhes sensíveis que permitam reproduzir o problema em uma issue pública.
+
+Siga as orientações de [SECURITY.md](SECURITY.md).
+
+Contato: **contactochronoshield@gmail.com**
+
+## Contribuições
+
+Desenvolvedores, estudantes e profissionais podem explorar o projeto e contribuir.
+
+1. Faça um fork do repositório.
+2. Crie uma branch para suas alterações.
+3. Documente as modificações.
+4. Execute as verificações disponíveis.
+5. Envie um Pull Request.
+
+Consulte [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Organização
+
+**Chrono Shield Networks**
+
+Bogotá, Colômbia.
+
+- Site: https://chronoshieldnetworks.com
+- GitHub: https://github.com/contactochronoshield-cyber
+- LinkedIn: https://www.linkedin.com/in/chrono-systems-a55a503a0/
+- E-mail: contactochronoshield@gmail.com
+
+---
+
+<div align="center">
+
+**CSN IA — Chrono Shield Networks**
+
+Tecnologia · Redes · Privacidade · Cibersegurança · Aprendizado
+
+</div>

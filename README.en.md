@@ -1,17 +1,25 @@
 <div align="center">
 
-<img src="docs/img/social-preview.png" alt="CSN IA: scam detector and cybersecurity coach for Android" width="100%">
+<img src="docs/images/csn-ia-banner.svg" alt="CSN IA — Chrono Shield Networks" width="100%">
 
 # CSN IA
 
-### Spot scams and learn cybersecurity on Android. No trackers, works offline.
+### Cybersecurity, privacy and digital learning on Android.
 
-[![Latest release](https://img.shields.io/github/v/release/contactochronoshield-cyber/csn-ia-app?color=2563eb)](../../releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/contactochronoshield-cyber/csn-ia-app/total?color=16a34a)](../../releases)
-[![License](https://img.shields.io/github/license/contactochronoshield-cyber/csn-ia-app)](LICENSE)
-![Android 7+](https://img.shields.io/badge/Android-7.0%2B-3DDC84)
+**A Chrono Shield Networks project**
 
-**[⬇️ Download the latest APK](../../releases/latest)** · [Español](README.md) · [Português](README.pt.md) · [Website](https://chronoshieldnetworks.com)
+[Español](README.md) · [English](README.en.md) · [Português](README.pt.md) · [Українська](README.uk.md)
+
+[Repository](https://github.com/contactochronoshield-cyber/csn-ia-app) ·
+[Organization](https://github.com/contactochronoshield-cyber) ·
+[Website](https://chronoshieldnetworks.com)
+
+[Chrono Shield Networks on LinkedIn](https://www.linkedin.com/in/chrono-systems-a55a503a0/) ·
+[Project collaborator](https://www.linkedin.com/in/sokolyk-vasyl/)
+
+![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-3DDC84)
+![Version](https://img.shields.io/badge/version-1.9.1-2563eb)
+![License](https://img.shields.io/github/license/contactochronoshield-cyber/csn-ia-app)
 
 </div>
 
@@ -19,51 +27,115 @@
 
 ## What is CSN IA?
 
-CSN IA is a free, open-source Android app built in Bogotá, Colombia by [Chrono Shield Networks](https://chronoshieldnetworks.com). It helps you **recognize phishing and message scams** and teaches cybersecurity and networking in plain language. Most security apps ask you to trust a distant company; here the assistant, the scam analyzer and the lab run **on your phone**.
+CSN IA is an Android application developed by **Chrono Shield Networks**, a company registered with the Bogotá Chamber of Commerce in Colombia.
 
-<table>
-<tr>
-<td align="center" width="33%"><img src="docs/img/captura-analizador.png" alt="Suspicious message analyzer" width="240"><br><b>Is it a scam?</b><br>Paste an SMS or WhatsApp message</td>
-<td align="center" width="33%"><img src="docs/img/captura-idiomas.png" alt="Answers in English, Spanish and Portuguese" width="240"><br><b>Speaks your language</b><br>Spanish, English, Portuguese</td>
-<td align="center" width="33%"><img src="docs/img/captura-cubo.png" alt="3D Cipher Cube" width="240"><br><b>3D Cipher Cube</b><br>A puzzle that teaches encryption</td>
-</tr>
-</table>
+The project brings together digital assistance, cybersecurity awareness, privacy-oriented features, interactive learning and geographic visualization.
+
+Its goal is to make technology, networking and digital security knowledge more accessible.
 
 ## Features
 
-- 🛡️ **Scam analyzer**: flags urgency, threats, look-alike bank links, "relative in trouble" and held-parcel scams, and requests for codes. Runs locally: **the message is never sent to a server.**
-- 💬 **Cybersecurity assistant**: phishing, SIM swap, passwords, 2FA, ransomware, Wi-Fi, VPN, stolen phones and what to do after being scammed (200+ topics).
-- 🌎 **Answers in the language you write**: Spanish, English or Portuguese.
-- 🧪 **Chrono Lab**: simulated terminal, lessons, challenges and a 3D Cipher Cube.
-- 🎓 **Study paths**: networking basics and an original Network+ study guide (not affiliated with CompTIA).
+| Module | Description |
+|---|---|
+| CSN IA Assistant | Guidance and information about cybersecurity, networking and technology. |
+| Local knowledge library | Answers based on content stored on the device. |
+| Message analysis | Helps identify common phishing, impersonation and fraud warning signs. |
+| Chrono Lab | Interactive educational environment and exercises. |
+| Bogotá 3D | Three-dimensional geographic visualization. |
+| Tinta Cifrada | Creative experience that transforms phrases into visual designs. |
+| Technology learning | Educational content about networks, privacy and digital security. |
 
-## Install
+Feature availability depends on the app version, installed modules and connectivity. Automated analysis cannot guarantee the detection of every scam.
 
-1. Download the `.apk` from [Releases](../../releases/latest).
-2. Verify it: `sha256sum -c SHA256SUMS-apk.txt`
-3. Install it (allow installs from this source when Android asks). Requires Android 7.0+.
+## Project screenshots
 
-Using Obtainium? Add this repository URL. F-Droid listing is in preparation.
+### Message analyzer
+![Message analyzer](docs/img/captura-analizador.png)
 
-## Honest limits
+### Multilingual experience
+![Multilingual interface](docs/img/captura-idiomas.png)
 
-- It is **not a large language model running on your phone**. Today it answers from a reviewed knowledge library plus security rules, and says so when it does not know. An optional self-hosted AI server is documented in [`docs/IA_EN_LINEA.md`](docs/IA_EN_LINEA.md).
-- The scam analyzer is rule-based and not infallible. When in doubt, call your bank's official number.
-- The Cipher Cube is educational, not for real secrets.
+### Educational cube
+![Interactive cube](docs/img/captura-cubo.png)
 
-## Privacy
+## Languages
 
-No ads, no third-party analytics, no Google SDKs. Permissions: `INTERNET` and `LOCATION` (only asked if you use the orientation companion; optional). See [`PRIVACY.md`](PRIVACY.md) and [`SECURITY.md`](SECURITY.md).
+The application interface includes Spanish, English, Portuguese and Estonian options.
 
-## Build
+This repository's documentation is also available in Ukrainian.
 
-    git clone https://github.com/contactochronoshield-cyber/csn-ia-app.git
-    cd csn-ia-app/android && ./gradlew assembleRelease
+## Requirements
 
-Never commit signing keys (`.jks`) to the repository. Licensed GPL-3.0-or-later.
+- Android 7.0 or later.
+- Minimum declared version: API 24.
+- Internet access for features that depend on external services.
 
-## Contribute
+## Installation and build
 
-⭐ Star the repo · 🐛 [open an issue](../../issues) · 🌎 help translate the knowledge library · see [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Clone the repository:
 
-<sub>**Keywords:** scam detector app, phishing detector Android, how to know if a message is a scam, cybersecurity for beginners, offline cybersecurity assistant, open source Android security app, digital sovereignty, SIM swap protection, Network+ study guide.</sub>
+```bash
+git clone https://github.com/contactochronoshield-cyber/csn-ia-app.git
+cd csn-ia-app
+```
+
+The project uses Gradle and provides automated builds through GitHub Actions.
+
+Visit the repository's **Actions** tab to review build runs and available artifacts.
+
+For build requirements and instructions, consult the project documentation before creating a release.
+
+## Architecture and privacy
+
+CSN IA combines local resources with features that may use external services.
+
+Project principles:
+
+- Prefer local processing whenever supported.
+- Avoid unnecessary external requests.
+- Document features that require connectivity.
+- Never commit credentials or private keys.
+- Review changes before publishing releases.
+
+See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
+
+## Security
+
+If you discover a vulnerability, do not publish credentials, personal data or reproducible security-sensitive details in a public issue.
+
+Follow the instructions in [SECURITY.md](SECURITY.md).
+
+Contact: **contactochronoshield@gmail.com**
+
+## Contributing
+
+Developers, students and professionals are welcome to explore and contribute.
+
+1. Fork the repository.
+2. Create a branch for your changes.
+3. Document your modifications.
+4. Run available checks.
+5. Submit a Pull Request.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Organization
+
+**Chrono Shield Networks**
+
+Bogotá, Colombia.
+
+- Website: https://chronoshieldnetworks.com
+- GitHub: https://github.com/contactochronoshield-cyber
+- LinkedIn: https://www.linkedin.com/in/chrono-systems-a55a503a0/
+- Email: contactochronoshield@gmail.com
+
+---
+
+<div align="center">
+
+**CSN IA — Chrono Shield Networks**
+
+Technology · Networking · Privacy · Cybersecurity · Learning
+
+</div>
