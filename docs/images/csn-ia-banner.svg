@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="520" viewBox="0 0 1400 520">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1">
+  <stop stop-color="#071426"/>
+  <stop offset="1" stop-color="#102d49"/>
+ </linearGradient>
+ <linearGradient id="blue">
+  <stop stop-color="#29c6df"/>
+  <stop offset="1" stop-color="#347df5"/>
+ </linearGradient>
+ <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse">
+  <path d="M42 0H0V42" fill="none" stroke="#2b8baa" stroke-opacity=".16"/>
+ </pattern>
+</defs>
+<rect width="1400" height="520" rx="24" fill="url(#bg)"/>
+<rect width="1400" height="520" rx="24" fill="url(#grid)"/>
+<g fill="none" stroke="#28c7dc" stroke-opacity=".35" stroke-width="2">
+ <path d="M850 80L1000 150L1120 90L1280 180"/>
+ <path d="M870 400L1010 330L1170 420L1320 340"/>
+ <circle cx="850" cy="80" r="6"/><circle cx="1000" cy="150" r="6"/>
+ <circle cx="1120" cy="90" r="6"/><circle cx="1280" cy="180" r="6"/>
+ <circle cx="870" cy="400" r="6"/><circle cx="1010" cy="330" r="6"/>
+ <circle cx="1170" cy="420" r="6"/><circle cx="1320" cy="340" r="6"/>
+</g>
+<g transform="translate(88 100)">
+ <path d="M35 5L72 18V52C72 82 52 103 35 112C18 103 -2 82 -2 52V18Z"
+ fill="#123d5b" stroke="#39c8e7" stroke-width="3"/>
+ <path d="M18 55Q35 28 52 55Q35 82 18 55Z" fill="none" stroke="#56d9ee" stroke-width="4"/>
+ <circle cx="35" cy="55" r="6" fill="#56d9ee"/>
+</g>
+<text x="180" y="145" font-family="Arial,sans-serif" font-size="26" letter-spacing="5" fill="#64c9e5">CHRONO SHIELD NETWORKS</text>
+<text x="82" y="300" font-family="Arial,sans-serif" font-size="112" font-weight="bold" fill="#f3f7ff">CSN <tspan fill="url(#blue)">IA</tspan></text>
+<text x="88" y="365" font-family="Arial,sans-serif" font-size="31" fill="#d4e5f5">Ciberseguridad, privacidad y aprendizaje.</text>
+<text x="88" y="414" font-family="Arial,sans-serif" font-size="22" fill="#8fb4cf">ANDROID  •  OFFLINE-FIRST  •  CÓDIGO PÚBLICO</text>
+<g transform="translate(1040 180)">
+ <circle cx="100" cy="80" r="105" fill="#0c2944" stroke="#2e9fcb" stroke-width="3"/>
+ <circle cx="100" cy="80" r="77" fill="none" stroke="#2379ad" stroke-width="2" stroke-dasharray="7 9"/>
+ <path d="M100 20L145 37V80C145 115 122 140 100 151C78 140 55 115 55 80V37Z" fill="#102e4c" stroke="#39c9e7" stroke-width="4"/>
+ <path d="M78 83Q100 48 122 83Q100 118 78 83Z" fill="none" stroke="#5de0ed" stroke-width="5"/>
+ <circle cx="100" cy="83" r="8" fill="#5de0ed"/>
+</g>
+<text x="88" y="480" font-family="Arial,sans-serif" font-size="16" fill="#668ba8">CHRONO SHIELD NETWORKS · COLOMBIA</text>
+</svg>

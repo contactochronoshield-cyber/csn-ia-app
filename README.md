@@ -1,71 +1,213 @@
-<p align="center">
-  <img src="assets/banner.jpg" alt="Chrono Shield Networks" width="100%">
-</p>
+<div align="center">
 
-<h1 align="center">CHRONO SHIELD NETWORKS</h1>
+<img src="docs/images/csn-ia-banner.svg" alt="CSN IA - Chrono Shield Networks" width="100%">
 
-<p align="center">
-  <em>Infraestructura digital · Redes privadas · Redes Mesh avanzadas · Conectividad resiliente · Tecnología distribuida</em>
-</p>
+# CSN IA
 
-<p align="center">
-  <a href="https://Chronoshieldnetworks.com"><b>🌐 Chronoshieldnetworks.com</b></a>
-</p>
+### Ciberseguridad, privacidad y aprendizaje desde Android.
 
----
+**Un proyecto de Chrono Shield Networks**
 
-Chrono Shield Networks es la división de telecomunicaciones, ciberseguridad e infraestructura digital de **Chrono Shield Systems**.
+[Español](#español) · [English](#english)
 
-Diseñamos, desarrollamos, integramos y validamos soluciones para organizaciones, comunidades y proyectos tecnológicos que requieren conectividad segura, infraestructura privada, comunicaciones resilientes y mayor control sobre sus entornos digitales.
+[Repositorio](https://github.com/contactochronoshield-cyber/csn-ia-app) ·
+[Organización](https://github.com/contactochronoshield-cyber) ·
+[LinkedIn](https://www.linkedin.com/in/chrono-systems-a55a503a0/)
 
-**Fundada a mediados de 2023.**
-
-## Nuestra misión
-
-Construir infraestructura tecnológica accesible, segura, distribuida y adaptable mediante:
-
-- Telecomunicaciones y conectividad segura.
-- Redes privadas y VPN.
-- Redes Mesh resilientes.
-- Ciberseguridad y auditoría de red.
-- Soberanía tecnológica: autoalojamiento y control total de los datos.
-
-## Principios
-
-- **Soberanía:** sin dependencia de proveedores corporativos foráneos.
-- **Autoalojado:** la infraestructura y los datos permanecen bajo control del cliente.
-- **Resiliencia:** sin puntos únicos de falla.
-- **Transparencia:** código abierto donde es posible y auditoría verificable.
-
-## Redes Mesh
-
-<p align="center">
-  <img src="assets/mesh.svg" alt="Redes Mesh de Chrono Shield" width="100%">
-</p>
-
-Redes malladas de nodos interconectados con enrutamiento dinámico y cifrado. Si un nodo cae, la red reencamina el tráfico y sigue funcionando.
-
-## Chrono Shield Onion
-
-<p align="center">
-  <img src="assets/onion.svg" alt="Chrono Shield Onion" width="100%">
-</p>
-
-Backend mesh con mTLS, warrant canary y detección de anomalías, organizado en capas para proteger el tráfico y mantener la transparencia.
-
-## Ciberseguridad: soberanía y auditoría de red
-
-<p align="center">
-  <img src="assets/ps4-infraestructura.jpg" alt="Infraestructura de auditoría de red: PS4" width="100%">
-</p>
-
-Arquitectura de referencia de auditoría de red: redirección y detección por DNS, servicios propios, registro de tráfico en tiempo real y conexión LAN segura.
-
-## Contacto
-
-- 🌐 Web: [Chronoshieldnetworks.com](https://Chronoshieldnetworks.com)
-- 🐙 GitHub: [contactochronoshield-cyber](https://github.com/contactochronoshield-cyber)
+</div>
 
 ---
 
-<p align="center"><sub>© Chrono Shield Networks</sub></p>
+<a id="español"></a>
+
+# 🇨🇴 Español
+
+## ¿Qué es CSN IA?
+
+CSN IA es una aplicación Android desarrollada por **Chrono Shield Networks**, empresa registrada en la Cámara de Comercio de Bogotá, Colombia.
+
+El proyecto reúne herramientas de asistencia, orientación en ciberseguridad, privacidad, visualización geográfica y aprendizaje interactivo en una experiencia móvil.
+
+Su enfoque es ofrecer funciones útiles con procesamiento local y reducir la dependencia de servicios externos cuando la función lo permite.
+
+## Características
+
+| Módulo | Descripción |
+|---|---|
+| CSN IA | Asistente de orientación y consultas de ciberseguridad. |
+| Detección de estafas | Ayuda a reconocer señales de phishing, suplantación y fraude. |
+| Motor local | Funciones diseñadas para trabajar sin conexión a Internet. |
+| Bogotá 3D | Visualización geográfica tridimensional de lugares de Bogotá. |
+| Chrono Lab | Entorno interactivo de aprendizaje, retos y ejercicios de JavaScript. |
+| Tinta Cifrada | Experiencia creativa que transforma frases en diseños visuales. |
+| Multilingüe | Interfaz y contenidos en español, inglés y portugués. |
+
+> La disponibilidad y el alcance de cada función pueden variar según la versión instalada. La orientación automatizada no sustituye la verificación de seguridad profesional.
+
+## Vista del proyecto
+
+Las siguientes imágenes se irán incorporando a medida que se publiquen las capturas definitivas:
+
+- `docs/images/csn-ia-app.png`
+- `docs/images/bogota-3d.png`
+- `docs/images/chrono-lab.png`
+- `docs/images/tinta-cifrada.png`
+
+## Tecnología
+
+El proyecto utiliza tecnologías del ecosistema Android y herramientas web integradas en la aplicación.
+
+- Android.
+- JavaScript.
+- HTML y CSS.
+- Gradle.
+- Git y GitHub.
+- GitHub Actions para automatización de compilaciones.
+
+## Instalación
+
+### Descargar el proyecto
+
+```bash
+git clone https://github.com/contactochronoshield-cyber/csn-ia-app.git
+cd csn-ia-app
+```
+
+### Compilación
+
+El proyecto dispone de un flujo de compilación automatizado mediante GitHub Actions.
+
+Consulta la pestaña **Actions** del repositorio para revisar las ejecuciones y los artefactos disponibles.
+
+No instales APK procedentes de fuentes desconocidas.
+
+## Arquitectura y privacidad
+
+CSN IA busca priorizar el procesamiento local en las funciones que lo permiten.
+
+Principios del proyecto:
+
+- Reducir solicitudes innecesarias a servicios externos.
+- Evitar incluir credenciales y secretos en el repositorio.
+- Mantener las llaves privadas fuera del control de versiones.
+- Documentar las funciones que requieren conexión.
+- Revisar los cambios antes de publicar nuevas versiones.
+
+## Seguridad
+
+Si encuentras una vulnerabilidad, no publiques credenciales, datos privados ni detalles explotables en una incidencia pública.
+
+Comunícate con el equipo:
+
+**contactochronoshield@gmail.com**
+
+## Roadmap
+
+- [x] Aplicación Android.
+- [x] Asistente local.
+- [x] Módulo de aprendizaje Chrono Lab.
+- [x] Experiencia Bogotá 3D.
+- [x] Tinta Cifrada.
+- [ ] Ampliación de documentación técnica.
+- [ ] Mejoras de accesibilidad.
+- [ ] Pruebas y colaboración externa.
+- [ ] Ampliación de idiomas y contenidos.
+
+## Contribuciones
+
+Queremos que desarrolladores, estudiantes y profesionales puedan conocer el proyecto y aportar ideas.
+
+1. Haz un fork del repositorio.
+2. Crea una rama para tus cambios.
+3. Documenta las modificaciones.
+4. Ejecuta las comprobaciones disponibles.
+5. Envía un Pull Request con una explicación clara.
+
+Toda contribución está sujeta a la licencia y las condiciones del repositorio.
+
+## Organización
+
+**Chrono Shield Networks**
+
+Colombia · Bogotá
+
+- GitHub: https://github.com/contactochronoshield-cyber
+- LinkedIn: https://www.linkedin.com/in/chrono-systems-a55a503a0/
+- Correo: contactochronoshield@gmail.com
+
+---
+
+<a id="english"></a>
+
+# 🇬🇧 English
+
+## What is CSN IA?
+
+CSN IA is an Android application developed by **Chrono Shield Networks**, a technology company registered with the Bogotá Chamber of Commerce in Colombia.
+
+The project brings together digital assistance, cybersecurity awareness, privacy-oriented features, geographic visualization and interactive learning in a mobile experience.
+
+Its approach is to provide useful local processing and reduce reliance on external services wherever supported.
+
+## Features
+
+| Module | Description |
+|---|---|
+| CSN IA | Digital assistant for cybersecurity guidance and questions. |
+| Scam awareness | Helps identify phishing, impersonation and fraud warning signs. |
+| Local engine | Features designed to work without an Internet connection. |
+| Bogotá 3D | Three-dimensional geographic visualization of Bogotá locations. |
+| Chrono Lab | Interactive learning environment with challenges and JavaScript exercises. |
+| Tinta Cifrada | Creative experience that transforms phrases into visual designs. |
+| Multilingual | Spanish, English and Portuguese interface and content. |
+
+Feature availability may vary by release. Automated guidance does not replace professional security verification.
+
+## Getting started
+
+Clone the repository:
+
+```bash
+git clone https://github.com/contactochronoshield-cyber/csn-ia-app.git
+cd csn-ia-app
+```
+
+Builds are automated through GitHub Actions. Check the Actions tab for build status and available artifacts.
+
+## Privacy and security principles
+
+- Prefer local processing where supported.
+- Avoid unnecessary external requests.
+- Never commit private credentials or API secrets.
+- Document features that require connectivity.
+- Review changes before publishing releases.
+
+## Contributing
+
+Developers, students and security professionals are welcome to explore the project.
+
+1. Fork the repository.
+2. Create a feature branch.
+3. Document your changes.
+4. Run available checks.
+5. Submit a Pull Request.
+
+Contributions are subject to the repository license and terms.
+
+## Contact
+
+**Chrono Shield Networks — Colombia**
+
+GitHub: https://github.com/contactochronoshield-cyber
+
+Email: contactochronoshield@gmail.com
+
+---
+
+<div align="center">
+
+**Built by Chrono Shield Networks**
+
+*Technology · Privacy · Cybersecurity · Learning*
+
+</div>
