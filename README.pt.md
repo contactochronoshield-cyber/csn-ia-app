@@ -139,3 +139,11 @@ Bogotá, Colômbia.
 Tecnologia · Redes · Privacidade · Cibersegurança · Aprendizado
 
 </div>
+
+<!-- CSN-PINTEREST-IMPACT -->
+## Pinterest e presença digital
+
+A Chrono Shield Networks ultrapassou um milhão de visualizações no Pinterest. Esta é uma conquista alcançada; as métricas são dinâmicas e podem subir ou descer.
+
+- [Pinterest — link 1](https://pin.it/52GHTyalp)
+- [Pinterest — link 2](https://pin.it/2WKw5s49R)

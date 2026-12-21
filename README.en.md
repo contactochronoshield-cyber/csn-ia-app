@@ -139,3 +139,11 @@ Bogotá, Colombia.
 Technology · Networking · Privacy · Cybersecurity · Learning
 
 </div>
+
+<!-- CSN-PINTEREST-IMPACT -->
+## Pinterest and digital presence
+
+Chrono Shield Networks has surpassed one million views on Pinterest. This is an achieved milestone; metrics are dynamic and may increase or decrease.
+
+- [Pinterest — link 1](https://pin.it/52GHTyalp)
+- [Pinterest — link 2](https://pin.it/2WKw5s49R)
