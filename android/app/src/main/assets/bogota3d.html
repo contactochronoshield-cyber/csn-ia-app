@@ -5,16 +5,21 @@
 <style>
 html,body{margin:0;height:100%;background:#000;color:#fff;font-family:system-ui,Arial,sans-serif;overflow:hidden;touch-action:none}
 canvas{display:block;width:100vw;height:100vh}
-.top{position:fixed;top:0;left:0;right:0;padding:12px 16px;font-size:12px;letter-spacing:.18em;background:linear-gradient(#000d,#0000)}
+.top{position:fixed;top:0;left:0;right:0;padding:12px 16px;font-size:12px;letter-spacing:.18em;background:linear-gradient(#000d,#0000);pointer-events:none}
 .top b{display:block;font-size:18px;letter-spacing:.12em}
-.bot{position:fixed;bottom:0;left:0;right:0;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;background:linear-gradient(#0000,#000e)}
+.tg{position:fixed;top:68px;left:12px;display:flex;gap:6px;z-index:4;flex-wrap:wrap;max-width:80vw}
+.tg button{background:rgba(12,27,44,.88);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:6px 11px;font-size:12px}
+.tg button.off{opacity:.4}
+.bot{position:fixed;bottom:0;left:0;right:0;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;background:linear-gradient(#0000,#000e);pointer-events:none}
 .logos{display:flex;gap:14px;align-items:center}
 .logos img{height:36px;max-width:120px;object-fit:contain}
 .ph{border:1px solid #ffffff66;padding:6px 10px;font-size:11px;letter-spacing:.1em}
-.credit{font-size:10px;color:#8fa3b8;text-align:right}
+.credit{font-size:10px;color:#8fa3b8;text-align:right;line-height:1.5}
 </style></head><body>
 <canvas id="c"></canvas>
-<a href="javascript:history.back()" style="position:fixed;top:12px;right:14px;z-index:5;color:#22d3ee;font-size:14px;text-decoration:none">← Volver</a><div class="top"><b>BOGOTÁ</b>CAPITAL DE COLOMBIA</div>
+<a href="javascript:history.back()" style="position:fixed;top:12px;right:14px;z-index:5;color:#22d3ee;font-size:14px;text-decoration:none">← Volver</a>
+<div class="top"><b>BOGOTÁ</b>CAPITAL DE COLOMBIA</div>
+<div class="tg"><button id="tb">Edificios</button><button id="tv">Vías</button><button id="tt">TransMilenio</button></div>
 <div class="bot">
  <div class="logos">
   <img src="logo-csn.svg" alt="Chrono Shield Networks" onerror="this.outerHTML='<span class=ph>CHRONO SHIELD NETWORKS</span>'">
@@ -23,39 +28,54 @@ canvas{display:block;width:100vw;height:100vh}
  <div class="credit" id="cr"></div>
 </div>
 <script src="bogota-edif.js"></script>
+<script src="bogota-vias.js"></script>
+<script src="bogota-tm.js"></script>
 <script>
 (function(){
 var cv=document.getElementById('c'),g=cv.getContext('2d'),W=0,H=0,D=Math.min(window.devicePixelRatio||1,2);
 function size(){W=window.innerWidth;H=window.innerHeight;cv.width=W*D;cv.height=H*D;g.setTransform(D,0,0,D,0,0);}
 size();window.addEventListener('resize',size);
-var LAT0=4.6375,LON0=-74.0675,KX=111320*Math.cos(LAT0*Math.PI/180),KY=110574,VZ=2.2;
+var LAT0=4.6375,LON0=-74.0675,KX=111320*Math.cos(LAT0*Math.PI/180),KY=110574,VZ=3;
 var LUG=[['Plaza de Bolívar',4.5981,-74.0760],['Monserrate',4.6059,-74.0560],['Parque de la 93',4.6766,-74.0482]];
-var B=(window.BOGOTA_EDIF||[]).slice(0,3000);
-document.getElementById('cr').textContent=B.length?'Edificios © colaboradores de OpenStreetMap (ODbL)':'Vista base · edificios próximamente';
-var yaw=0.6,pit=0.62,dist=9500,auto=true,idle=0,drag=null,pin=0;
+var B=(window.BOGOTA_EDIF||[]).slice(0,6000),V=window.BOGOTA_VIAS||[],T=window.BOGOTA_TM||[];
+var OX=0,OY=0,xs=[],ys=[],q;
+for(q=0;q<B.length;q++){xs.push(B[q][0]);ys.push(B[q][1]);}
+if(B.length){xs.sort(function(a,b){return a-b;});ys.sort(function(a,b){return a-b;});OX=xs[xs.length>>1];OY=ys[ys.length>>1];}
+var show={b:B.length>0,v:V.length>0,t:T.length>0};
+function tog(id,k,has){var el=document.getElementById(id);if(!has){el.style.display='none';return;}el.onclick=function(){show[k]=!show[k];el.className=show[k]?'':'off';};}
+tog('tb','b',B.length>0);tog('tv','v',V.length>0);tog('tt','t',T.length>0);
+if(B.length||V.length||T.length)document.getElementById('cr').innerHTML='© colaboradores de OpenStreetMap (ODbL)'+(T.length?'<br><span style="color:#ffb020">━</span> TransMilenio':'');
+else document.getElementById('cr').textContent='Vista base · datos próximamente';
+var yaw=0.6,pit=0.8,dist=7000,auto=true,idle=0,drag=null,pin=0;
 var cy,sy,cp,sp,F,SX=new Float32Array(8),SY=new Float32Array(8);
-function P(i,x,y,z){var X=x*cy-y*sy,Y=x*sy+y*cy,d=dist+Y*cp-z*sp;if(d<150)return false;var k=F/d;SX[i]=W/2+X*k;SY[i]=H*0.56-(Y*sp+z*cp)*k;return true;}
+function P(i,x,y,z){x-=OX;y-=OY;var X=x*cy-y*sy,Y=x*sy+y*cy,d=dist+Y*cp-z*sp;if(d<150)return false;var k=F/d;SX[i]=W/2+X*k;SY[i]=H*0.56-(Y*sp+z*cp)*k;return true;}
+function poly(a,z){var s=false,i;for(i=0;i+1<a.length;i+=2){if(P(0,a[i],a[i+1],z)){if(s)g.lineTo(SX[0],SY[0]);else{g.moveTo(SX[0],SY[0]);s=true;}}else s=false;}}
 function frame(){
  if(!auto&&performance.now()-idle>4000)auto=true;
  if(auto)yaw+=0.0025;
  cy=Math.cos(yaw);sy=Math.sin(yaw);cp=Math.cos(pit);sp=Math.sin(pit);F=Math.min(W,H*0.9)*1.25;
  g.fillStyle='#000';g.fillRect(0,0,W,H);
- var i,k,R=6000,S=500;
- g.lineWidth=1;g.strokeStyle='rgba(255,40,55,.5)';g.beginPath();
+ var i,k,S,R=Math.min(24000,Math.max(3000,dist*0.9));
+ S=R>12000?2000:(R>6000?1000:500);R=Math.round(R/S)*S;
+ g.lineWidth=1;g.strokeStyle='rgba(255,40,55,.35)';g.beginPath();
  for(i=-R;i<=R;i+=S){
-  if(P(0,i,-R,0)&&P(1,i,R,0)){g.moveTo(SX[0],SY[0]);g.lineTo(SX[1],SY[1]);}
-  if(P(0,-R,i,0)&&P(1,R,i,0)){g.moveTo(SX[0],SY[0]);g.lineTo(SX[1],SY[1]);}
+  if(P(0,OX+i,OY-R,0)&&P(1,OX+i,OY+R,0)){g.moveTo(SX[0],SY[0]);g.lineTo(SX[1],SY[1]);}
+  if(P(0,OX-R,OY+i,0)&&P(1,OX+R,OY+i,0)){g.moveTo(SX[0],SY[0]);g.lineTo(SX[1],SY[1]);}
  }
  g.stroke();
- g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=0.7;g.beginPath();
- for(i=0;i<B.length;i++){
-  var e=B[i],x0=e[0]-e[2]/2,x1=e[0]+e[2]/2,y0=e[1]-e[3]/2,y1=e[1]+e[3]/2,z=e[4]*VZ;
-  if(P(0,x0,y0,0)&&P(1,x1,y0,0)&&P(2,x1,y1,0)&&P(3,x0,y1,0)&&P(4,x0,y0,z)&&P(5,x1,y0,z)&&P(6,x1,y1,z)&&P(7,x0,y1,z)){
-   g.moveTo(SX[4],SY[4]);g.lineTo(SX[5],SY[5]);g.lineTo(SX[6],SY[6]);g.lineTo(SX[7],SY[7]);g.lineTo(SX[4],SY[4]);
-   for(k=0;k<4;k++){g.moveTo(SX[k],SY[k]);g.lineTo(SX[k+4],SY[k+4]);}
+ if(show.v){g.strokeStyle='rgba(110,160,215,.6)';g.lineWidth=0.8;g.beginPath();for(i=0;i<V.length;i++)poly(V[i],0);g.stroke();}
+ if(show.b){
+  g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=0.7;g.beginPath();
+  for(i=0;i<B.length;i++){
+   var e=B[i],x0=e[0]-e[2]/2,x1=e[0]+e[2]/2,y0=e[1]-e[3]/2,y1=e[1]+e[3]/2,z=e[4]*VZ;
+   if(P(0,x0,y0,0)&&P(1,x1,y0,0)&&P(2,x1,y1,0)&&P(3,x0,y1,0)&&P(4,x0,y0,z)&&P(5,x1,y0,z)&&P(6,x1,y1,z)&&P(7,x0,y1,z)){
+    g.moveTo(SX[4],SY[4]);g.lineTo(SX[5],SY[5]);g.lineTo(SX[6],SY[6]);g.lineTo(SX[7],SY[7]);g.lineTo(SX[4],SY[4]);
+    for(k=0;k<4;k++){g.moveTo(SX[k],SY[k]);g.lineTo(SX[k+4],SY[k+4]);}
+   }
   }
+  g.stroke();
  }
- g.stroke();
+ if(show.t){g.strokeStyle='#ffb020';g.lineWidth=2.4;g.beginPath();for(i=0;i<T.length;i++)poly(T[i].p,4);g.stroke();}
  g.font='12px system-ui,Arial,sans-serif';
  for(i=0;i<LUG.length;i++){
   var x=(LUG[i][2]-LON0)*KX,y=(LUG[i][1]-LAT0)*KY;
@@ -73,11 +93,12 @@ cv.addEventListener('touchstart',function(e){auto=false;idle=performance.now();
  else if(e.touches.length===2){drag=null;pin=dd(e);}},{passive:true});
 cv.addEventListener('touchmove',function(e){e.preventDefault();idle=performance.now();
  if(e.touches.length===1&&drag){var t=e.touches[0];yaw+=(t.clientX-drag[0])*0.006;pit=Math.max(0.15,Math.min(1.45,pit+(t.clientY-drag[1])*0.004));drag=[t.clientX,t.clientY];}
- else if(e.touches.length===2){var n=dd(e);if(pin>0&&n>0)dist=Math.max(1500,Math.min(16000,dist*pin/n));pin=n;}
+ else if(e.touches.length===2){var n=dd(e);if(pin>0&&n>0)dist=Math.max(1500,Math.min(60000,dist*pin/n));pin=n;}
 },{passive:false});
 cv.addEventListener('touchend',function(){drag=null;idle=performance.now();},{passive:true});
-cv.addEventListener('wheel',function(e){e.preventDefault();dist=Math.max(1500,Math.min(16000,dist*(e.deltaY>0?1.08:0.92)));auto=false;idle=performance.now();},{passive:false});
+cv.addEventListener('wheel',function(e){e.preventDefault();dist=Math.max(1500,Math.min(60000,dist*(e.deltaY>0?1.08:0.92)));auto=false;idle=performance.now();},{passive:false});
 requestAnimationFrame(frame);
 })();
 </script>
-<script>if(window.parent!==window){var a=document.querySelectorAll("a");for(var i=0;i<a.length;i++)if((a[i].getAttribute("href")||"").indexOf("history.back")>=0)a[i].style.display="none";}</script></body></html>
+<script>if(window.parent!==window){var a=document.querySelectorAll("a");for(var i=0;i<a.length;i++)if((a[i].getAttribute("href")||"").indexOf("history.back")>=0)a[i].style.display="none";}</script>
+</body></html>
