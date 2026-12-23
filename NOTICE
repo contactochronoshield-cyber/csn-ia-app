@@ -10,3 +10,5 @@ la Free Software Foundation, ya sea la versión 3 de la Licencia, o
 
 Texto completo de la licencia: https://www.gnu.org/licenses/gpl-3.0.txt
 El texto completo de la licencia está en el archivo LICENSE.
+
+jsQR (cozmo/jsQR), Apache License 2.0: lector de codigos QR en android/app/src/main/assets/jsqr.min.js

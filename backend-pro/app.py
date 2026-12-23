@@ -582,3 +582,7 @@ app.include_router(chrono_mesh_v2_router)
 # --- Tienda CSN: pedidos por encargo ---
 from store import build_router as _build_store_router
 app.include_router(_build_store_router(require_admin))
+
+# --- Libros de la comunidad (con revision) ---
+from books import build_router as _build_books_router
+app.include_router(_build_books_router(require_admin))
