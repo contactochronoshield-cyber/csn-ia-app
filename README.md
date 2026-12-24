@@ -18,7 +18,7 @@
 [Colaborador del proyecto](https://www.linkedin.com/in/sokolyk-vasyl/)
 
 ![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-3DDC84)
-![Versión](https://img.shields.io/badge/versión-1.9.1-2563eb)
+![Versión](https://img.shields.io/badge/versión-1.9.6-2563eb)
 ![Licencia](https://img.shields.io/github/license/contactochronoshield-cyber/csn-ia-app)
 
 </div>
@@ -69,6 +69,14 @@ La documentación de este repositorio también está disponible en ucraniano.
 - Android 7.0 o superior.
 - Versión mínima declarada: API 24.
 - Conexión a Internet para las funciones que dependen de servicios externos.
+
+## Última versión
+
+**CSN IA v1.9.6** · Android · `versionCode 52`
+
+Descarga el APK firmado desde [GitHub Releases](https://github.com/contactochronoshield-cyber/csn-ia-app/releases/tag/v1.9.6).
+
+El lanzamiento incluye el archivo `SHA256SUMS-apk.txt` para verificar la integridad del instalador.
 
 ## Instalación y compilación
 
