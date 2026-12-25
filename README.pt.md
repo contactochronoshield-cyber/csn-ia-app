@@ -18,7 +18,7 @@
 [Colaborador do projeto](https://www.linkedin.com/in/sokolyk-vasyl/)
 
 ![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-3DDC84)
-![Versão](https://img.shields.io/badge/versão-1.9.1-2563eb)
+![Versão](https://img.shields.io/badge/versão-1.9.15-2563eb)
 ![Licença](https://img.shields.io/github/license/contactochronoshield-cyber/csn-ia-app)
 
 </div>
