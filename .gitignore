@@ -89,3 +89,5 @@ backend-pro/app.py.backup-*
 backend-pro/*.backup-*
 backend-pro/data/books.db
 android/app/src/main/assets/*.backup-*
+backup-svg/
+backup-final-ia/

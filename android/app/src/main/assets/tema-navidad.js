@@ -24,7 +24,7 @@
   }
   function activar() {
     if (activo) return; activo = true;
-    var reducido = G.matchMedia && G.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var reducido = G.CSN_LITE || (G.matchMedia && G.matchMedia("(prefers-reduced-motion: reduce)").matches);
     luces = D.createElement("div"); luces.id = "csn-guirnalda";
     var h = ""; for (var i = 0; i < 24; i++) h += '<i style="animation-delay:' + (i % 4) * .4 + 's;background:' + ["#e53935", "#fdd835", "#43a047", "#1e88e5"][i % 4] + '"></i>';
     luces.innerHTML = h;

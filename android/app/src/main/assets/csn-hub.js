@@ -10,6 +10,7 @@
       ["📡", "Antenas 4G/5G/6G", function () { G.CSNVisor && G.CSNVisor.abrir("ant"); }],
       ["📱", "IA en tu celular", function () { (G.CSNIA ? G.CSNIA.abrir() : G.CSNVisor && G.CSNVisor.abrir("ia")); }],
       ["🧰", "Técnicos telecom", function () { G.CSNVisor && G.CSNVisor.abrir("tec"); }],
+      ["🧠", "Tu teléfono y la IA", function () { G.CSNPerfil && G.CSNPerfil.abrir(); }],
       ["📶", "Mapa de calor de señal", function () { G.CSNMapa && G.CSNMapa.abrir(); }],
       ["🔐", "Cubo de llaves", function () { G.CSNCripto && G.CSNCripto.abrir(); }],
       ["🏭", "Chrono Fábrica (juego)", function () { G.CSNFabrica && G.CSNFabrica.abrir(); }]

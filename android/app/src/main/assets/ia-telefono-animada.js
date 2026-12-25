@@ -57,6 +57,7 @@
   }
   function programar() { if (!tmr) tmr = setTimeout(revisar, 150); }
   function init() { new MutationObserver(programar).observe(D.body, { childList: true, subtree: true, attributes: true }); programar(); }
+  G.CSNIAsvg = { dc: svgDC, chip: svgChip };
   G.CSNIA = { abrir: function () { abrir(null); }, cerrar: cerrar };
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", init); else init();
 })(window);
