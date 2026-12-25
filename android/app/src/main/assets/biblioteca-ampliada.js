@@ -567,4 +567,20 @@
       "Sube la imagen al Escudo de QR de CSN IA y la analiza en tu teléfono, sin enviarla a ningún servidor, sin abrir el enlace.",
     relacionados: ["estafas-navidad", "compras-seguras"]
   });
+
+  add({
+    id: "mapa-calor-senal",
+    titulo: "Mapa de calor de señal",
+    claves: ["mapa de calor de señal", "mapa de calor wifi", "donde poner el router", "donde ubicar el router", "puntos ciegos de señal", "como mejorar la señal en mi casa", "mapa de cobertura"],
+    respuesta: "En Explorar → Mapa de calor de señal caminas por tu casa, finca o edificio y marcas cómo ves la señal en cada punto. La app cuenta tus pasos y usa la brújula (sin GPS ni internet), dibuja un mapa 3D con los puntos ciegos y te sugiere dónde poner el router o la antena. Es una estimación: las paredes gruesas la reducen.",
+    relacionados: ["wifi-lento", "antenas-4g-5g-6g"]
+  });
+
+  add({
+    id: "cubo-llaves",
+    titulo: "Cubo de llaves y cifrado",
+    claves: ["cubo de llaves", "generar una clave segura", "como cifrar un archivo", "cifrar un mensaje", "cifrado sin internet", "llave criptografica"],
+    respuesta: "En Explorar → Cubo de llaves mueves el cubo con el dedo y el teléfono para generar una clave AES-256 (además usa el generador seguro del sistema). Con ella cifras textos y archivos sin internet. La app no guarda la clave: si la pierdes, no se puede recuperar lo cifrado. Compártela por un canal distinto al del mensaje.",
+    relacionados: ["contrasenas", "correo-gmail-tor-dominio"]
+  });
 })(typeof window !== "undefined" ? window : globalThis);
