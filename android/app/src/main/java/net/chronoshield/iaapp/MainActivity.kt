@@ -241,6 +241,7 @@ class MainActivity : AppCompatActivity() {
             setContentView(browser)
             browser.addJavascriptInterface(CsnVersionBridge(this@MainActivity, csnVersionName()), "CSNVersion")
             browser.addJavascriptInterface(net.chronoshield.iaapp.bridge.DeviceCapabilityBridge(this@MainActivity), "CSNDevice")
+            browser.addJavascriptInterface(net.chronoshield.iaapp.ai.CsnLlm(this@MainActivity, browser), "CSNLlm")
             browser.webChromeClient = csnChromeClient
             browser.loadUrl("file:///android_asset/chat.html")
 
