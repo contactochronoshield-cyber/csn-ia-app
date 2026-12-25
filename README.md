@@ -58,6 +58,38 @@ La disponibilidad de las funciones depende de la versión, los módulos instalad
 ### Cubo educativo
 ![Cubo interactivo](docs/img/captura-cubo.png)
 
+<!-- CSN-NOVEDADES -->
+## 🆕 Novedades de la v1.9.x
+
+| Función | Estado |
+|---|---|
+| 🛡️ **Escudo de QR**: revisa el enlace de un QR antes de abrirlo | ✅ Disponible |
+| 📚 **Libros** de la comunidad | ✅ Disponible |
+| 🗺️ **Mapa de calor 3D de señal** sin internet (pasos, brújula y el nivel que tú marcas) | ✅ Disponible · lectura automática de señal 🛠️ en desarrollo |
+| 🧊 **Cubo de llaves**: la llave nace de tus toques, movimiento y tiempo; cifra texto y archivos con AES-256-GCM | ✅ Disponible · mensajería por Bluetooth/Wi-Fi Direct sin internet 🛠️ en desarrollo |
+| 🏭 **Chrono Fábrica**: juego para aprender cómo se arma una red 5G privada en una bodega | ✅ Disponible |
+| 📡 **Antenas 4G/5G/6G** animadas y guía para técnicos de telecomunicaciones (fibra y antenas) | ✅ Disponible |
+| 🤖 **La IA en tu teléfono**: páginas animadas, centro de datos vs. chip | ✅ Disponible |
+| 📱 **Tu teléfono y la IA**: analiza tu equipo en el propio teléfono (memoria, procesador, chip) para adaptar la app. Nada sale del dispositivo | ✅ Disponible |
+| 💡 **Sugerencias en el chat** cuando una pregunta no se entiende | ✅ Disponible |
+| 🎄 Tema navideño (24 dic – 6 ene) | ✅ Disponible |
+
+### 🧠 IA local opcional
+Escribe **"activar ia"** en el chat y la app descarga un modelo pequeño para responder en tu teléfono, sin enviar tus preguntas a ningún servidor.
+
+- Es **opcional** y solo ocurre si tú lo pides.
+- Según tu memoria: equipos livianos usan solo la biblioteca de CSN; equipos medios descargan Qwen3-0.6B (~350 MB); equipos potentes descargan Gemma (~2,6 GB).
+- Los modelos se descargan **una vez** desde Hugging Face y se ejecutan con el runtime LiteRT-LM de Google. Es un paso intermedio: nuestro objetivo es un **Motor CSN propio** que use la NPU del teléfono.
+- El detector de NPU hoy **estima** si tu chip trae una; todavía no la usa para generar texto.
+
+### 💳 Pagos
+- **CSN Pro, licencias empresariales y Pocket Node (nodo ESP32 hecho a pedido)** se pagan por **PayPal**.
+- Escribe a **contactochronoshield@gmail.com**. Te enviamos el **enlace oficial de pago** desde ese correo.
+- Envía el comprobante a ese mismo correo y recibirás tu código de activación.
+- El Pocket Node se paga antes de fabricarlo; el envío y la aduana corren por cuenta del cliente.
+- **CSN nunca te pide contraseñas ni datos de tarjeta por chat o mensaje.** Si alguien te cobra desde otro correo o número, no es CSN.
+<!--PAYPAL_BOTON-->
+
 ## Idiomas
 
 La interfaz incluye opciones para español, inglés, portugués y estonio.

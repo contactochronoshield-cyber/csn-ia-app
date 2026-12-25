@@ -58,6 +58,38 @@ Feature availability depends on the app version, installed modules and connectiv
 ### Educational cube
 ![Interactive cube](docs/img/captura-cubo.png)
 
+<!-- CSN-NOVEDADES -->
+## 🆕 What's new in v1.9.x
+
+| Feature | Status |
+|---|---|
+| 🛡️ **QR Shield**: checks a QR's link before you open it | ✅ Available |
+| 📚 Community **Books** | ✅ Available |
+| 🗺️ **3D signal heat map**, offline (steps, compass and the level you mark) | ✅ Available · automatic signal reading 🛠️ in development |
+| 🧊 **Key Cube**: the key is born from your touches, motion and time; encrypts text and files with AES-256-GCM | ✅ Available · Bluetooth/Wi-Fi Direct offline messaging 🛠️ in development |
+| 🏭 **Chrono Factory**: a game that teaches how a private 5G network is built in a warehouse | ✅ Available |
+| 📡 Animated **4G/5G/6G antennas** and a guide for telecom technicians (fiber and antennas) | ✅ Available |
+| 🤖 **AI on your phone**: animated pages, data center vs. chip | ✅ Available |
+| 📱 **Your phone and AI**: analyzes your device on the phone itself (memory, processor, chip) to adapt the app. Nothing leaves the device | ✅ Available |
+| 💡 **Chat suggestions** when a question isn't understood | ✅ Available |
+| 🎄 Christmas theme (Dec 24 – Jan 6) | ✅ Available |
+
+### 🧠 Optional local AI
+Type **"activar ia"** in the chat and the app downloads a small model to answer on your phone, without sending your questions to any server.
+
+- It is **optional** and only happens if you ask for it.
+- Based on your memory: light devices use only the CSN library; mid-range devices download Qwen3-0.6B (~350 MB); powerful devices download Gemma (~2.6 GB).
+- Models are downloaded **once** from Hugging Face and run on Google's LiteRT-LM runtime. This is a stepping stone: our goal is a **CSN-owned engine** that uses the phone's NPU.
+- The NPU detector currently **estimates** whether your chip has one; it does not yet use it to generate text.
+
+### 💳 Payments
+- **CSN Pro, business licenses and the Pocket Node (made-to-order ESP32 node)** are paid through **PayPal**.
+- Write to **contactochronoshield@gmail.com**. We send you the **official payment link** from that address.
+- Send the receipt to the same address and you will get your activation code.
+- The Pocket Node is paid before it is built; shipping and customs are paid by the customer.
+- **CSN never asks for passwords or card data via chat or messages.** If someone charges you from another email or number, it is not CSN.
+<!--PAYPAL_BOTON-->
+
 ## Languages
 
 The application interface includes Spanish, English, Portuguese and Estonian options.
