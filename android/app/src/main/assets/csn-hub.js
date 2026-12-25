@@ -8,7 +8,7 @@
   function baldosas() {
     var t = [
       ["📡", "Antenas 4G/5G/6G", function () { G.CSNVisor && G.CSNVisor.abrir("ant"); }],
-      ["📱", "IA en tu celular", function () { G.CSNVisor && G.CSNVisor.abrir("ia"); }],
+      ["📱", "IA en tu celular", function () { (G.CSNIA ? G.CSNIA.abrir() : G.CSNVisor && G.CSNVisor.abrir("ia")); }],
       ["🧰", "Técnicos telecom", function () { G.CSNVisor && G.CSNVisor.abrir("tec"); }],
       ["🏭", "Chrono Fábrica (juego)", function () { G.CSNFabrica && G.CSNFabrica.abrir(); }]
     ];
