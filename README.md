@@ -13,6 +13,8 @@
 
 </div>
 
+<img src="docs/mascota.png" alt="Mascota de Chrono Shield Networks" width="260" align="right">
+
 ## ✨ Qué trae
 
 | Función | Para qué sirve |
