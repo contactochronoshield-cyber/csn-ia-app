@@ -177,11 +177,14 @@ La documentación de este repositorio también está disponible en ucraniano.
 
 ## Última versión
 
-**CSN IA v1.9.6** · Android · `versionCode 52`
+**CSN IA v1.9.20** · Android
 
-Descarga el APK firmado desde [GitHub Releases](https://github.com/contactochronoshield-cyber/csn-ia-app/releases/tag/v1.9.6).
+El código fuente de esta versión está publicado en GitHub.
+La compilación del APK se realiza mediante GitHub Actions.
 
-El lanzamiento incluye el archivo `SHA256SUMS-apk.txt` para verificar la integridad del instalador.
+- [Código fuente v1.9.20](https://github.com/contactochronoshield-cyber/csn-ia-app/tree/v1.9.20)
+- [Compilaciones y APK](https://github.com/contactochronoshield-cyber/csn-ia-app/actions)
+- [Todas las versiones](https://github.com/contactochronoshield-cyber/csn-ia-app/releases)
 
 ## Instalación y compilación
 
