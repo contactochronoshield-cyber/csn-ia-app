@@ -108,3 +108,76 @@
   function cerrar() { if (raf) G.cancelAnimationFrame(raf); if (cont && cont.parentNode) cont.parentNode.removeChild(cont); cont = null; }
   G.CSNFabrica = { abrir: abrir, cerrar: cerrar };
 })(typeof window !== "undefined" ? window : globalThis);
+/* CSN-FABRICA-V3: escena en profundidad. Reemplaza CSNFabrica; la version anterior queda arriba. */
+(function (G) {
+  "use strict";
+  var D = G.document, W = 360, H = 540, box, cv, c, raf, last, s;
+  function P(x, z) { var k = .62 + .38 * z / 100; return { x: W / 2 + (x - 50) * 3.35 * k, y: 190 + z * 2.9, k: k }; }
+  function poly(col, pts) { c.fillStyle = col; c.beginPath(); pts.forEach(function (p, i) { c[i ? "lineTo" : "moveTo"](p[0], p[1]); }); c.closePath(); c.fill(); }
+  function cubo(x, y, w, h, f, t, l) { var d = w * .3; poly(t, [[x, y - h], [x + d, y - h - d], [x + w + d, y - h - d], [x + w, y - h]]); poly(l, [[x + w, y - h], [x + w + d, y - h - d], [x + w + d, y - d], [x + w, y]]); poly(f, [[x, y], [x, y - h], [x + w, y - h], [x + w, y]]); }
+  function txt(t, x, y, px, col, al) { c.fillStyle = col || "#fff"; c.font = "bold " + px + "px sans-serif"; c.textAlign = al || "center"; c.fillText(t, x, y); }
+  function nuevo() { s = { x: 50, z: 60, tx: 50, tz: 60, carga: false, n: 0, t: 60, jam: [false, false], next: 5, a: 0, dir: 1 }; }
+  function lado() { return s.x < 50 ? 0 : 1; }
+  function actualizar(dt) {
+    s.a += dt; if (s.t <= 0) return; s.t -= dt; s.next -= dt;
+    if (s.next <= 0) { s.jam[Math.random() < .5 ? 0 : 1] = true; s.next = 6 + Math.random() * 4; }
+    if (s.jam[lado()]) return;
+    var dx = s.tx - s.x, dz = s.tz - s.z, d = Math.hypot(dx, dz), v = 40 * dt;
+    if (d > .5) { var m = Math.min(1, v / d); s.x += dx * m; s.z += dz * m; if (Math.abs(dx) > 1) s.dir = dx > 0 ? 1 : -1; }
+    if (!s.carga && Math.hypot(s.x - 14, s.z - 45) < 10) s.carga = true;
+    if (s.carga && Math.hypot(s.x - 86, s.z - 80) < 10) { s.carga = false; s.n++; }
+  }
+  function antena(i) {
+    var x = i ? 300 : 60, mal = s.jam[i], col = mal ? "255,82,82" : "80,200,255", k;
+    c.strokeStyle = "#8aa0bd"; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 14, 130); c.lineTo(x, 62); c.lineTo(x + 14, 130); c.moveTo(x - 9, 106); c.lineTo(x + 9, 106); c.stroke();
+    c.lineWidth = 2; for (k = 0; k < 3; k++) { var u = (s.a * (mal ? 2.4 : .8) + k / 3) % 1; c.strokeStyle = "rgba(" + col + "," + (1 - u) + ")"; c.beginPath(); c.arc(x, 60, 6 + u * 34, 0, 6.283); c.stroke(); }
+    c.fillStyle = "rgb(" + col + ")"; c.beginPath(); c.arc(x, 60, 6, 0, 6.283); c.fill();
+    txt(mal ? "¡TÓCAME!" : (i ? "Macro exterior" : "Celda interior"), x, 146, 11, mal ? "#ff7b7b" : "#bcd3f0");
+  }
+  function zona(x, z, t, col) { var p = P(x, z), r = 30 * p.k; c.save(); c.translate(p.x, p.y); c.scale(1, .42); c.strokeStyle = col; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, r + 3 * Math.sin(s.a * 4), 0, 6.283); c.stroke(); c.restore(); txt(t, p.x, p.y + 28 * p.k, 11, col); }
+  function carro() {
+    var p = P(s.x, s.z), k = p.k * 1.25; c.save(); c.translate(p.x, p.y); c.scale(k, k);
+    c.fillStyle = "rgba(0,0,0,.45)"; c.beginPath(); c.ellipse(0, 2, 36, 9, 0, 0, 6.283); c.fill(); c.scale(s.dir, 1);
+    cubo(-24, -6, 34, 20, "#f2b829", "#ffd766", "#b98508");
+    c.strokeStyle = "#dfe8f5"; c.lineWidth = 3; c.strokeRect(-18, -52, 22, 26); c.fillStyle = "#14345c"; c.fillRect(-12, -40, 10, 14);
+    c.fillStyle = "#9fb0c8"; c.fillRect(17, -56, 4, 54); c.fillRect(17, -6, 24, 4);
+    if (s.carga) cubo(22, -8, 18, 18, "#c79a5b", "#e6bd80", "#8f6a37");
+    [-15, 8].forEach(function (x) { c.fillStyle = "#111"; c.beginPath(); c.arc(x, -3, 8, 0, 6.283); c.fill(); c.fillStyle = "#8c9bb0"; c.beginPath(); c.arc(x, -3, 3, 0, 6.283); c.fill(); });
+    c.restore(); c.fillStyle = s.jam[lado()] ? "#ff5252" : "#37e08a"; c.beginPath(); c.arc(p.x, p.y - 72 * k, 5, 0, 6.283); c.fill();
+  }
+  function dibujar() {
+    var g = c.createLinearGradient(0, 0, 0, H), i, j; g.addColorStop(0, "#0b1730"); g.addColorStop(1, "#050a14"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    for (i = 0; i < 2; i++) { var a = i * 50, q = [P(a, 20), P(a + 50, 20), P(a + 50, 100), P(a, 100)]; poly(s.jam[i] ? "#3a1620" : (i ? "#12314a" : "#222b3d"), q.map(function (p) { return [p.x, p.y]; })); }
+    c.strokeStyle = "rgba(160,190,230,.14)"; c.lineWidth = 1; c.beginPath();
+    for (i = 0; i <= 100; i += 10) { var m = P(i, 20), n = P(i, 100), l = P(0, Math.max(20, i)), r = P(100, Math.max(20, i)); c.moveTo(m.x, m.y); c.lineTo(n.x, n.y); c.moveTo(l.x, l.y); c.lineTo(r.x, r.y); } c.stroke();
+    for (j = 0; j < 3; j++) { c.fillStyle = "#3d5273"; c.fillRect(45, 250 - j * 30, 128, 4); for (i = 0; i < 4; i++) cubo(50 + i * 31, 250 - j * 30, 20, 17, "#b3864b", "#d9ad72", "#7d5c2f"); }
+    for (i = 0; i < 3; i++) cubo(200 + i * 38, 248, 30, 24, ["#2f7fd1", "#c2513f", "#23946a"][i], "#8fb8e8", "#163457");
+    antena(0); antena(1); zona(14, 45, "CARGAR", "#37e08a"); zona(86, 80, "DESCARGAR", "#5ab8ff"); carro();
+    for (i = 0; i < s.n && i < 8; i++) { var e = P(94 - (i % 2) * 6, 66 - Math.floor(i / 2) * 6); cubo(e.x, e.y, 14, 12, "#b3864b", "#d9ad72", "#7d5c2f"); }
+    txt("Entregas " + s.n, 14, 24, 16, "#fff", "left"); txt(Math.max(0, Math.ceil(s.t)) + " s", W - 14, 24, 16, "#fff", "right");
+    txt(s.jam[lado()] ? "Sin señal: toca la antena roja" : "Arrastra el dedo para manejar", W / 2, H - 18, 13, "#bcd3f0");
+    if (s.t <= 0) { c.fillStyle = "rgba(3,8,18,.88)"; c.fillRect(0, 0, W, H); txt("¡Turno terminado!", W / 2, 240, 24); txt("Entregas: " + s.n, W / 2, 278, 18, "#5ab8ff"); txt("Toca para jugar otra vez", W / 2, 320, 13); }
+  }
+  function toque(ev, baja) {
+    var r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width, y = (ev.clientY - r.top) * H / r.height;
+    if (s.t <= 0) { if (baja) nuevo(); return; }
+    if (y < 155) { if (baja) s.jam[x < W / 2 ? 0 : 1] = false; return; }
+    s.tz = Math.max(24, Math.min(96, (y - 190) / 2.9)); s.tx = Math.max(6, Math.min(94, (x - W / 2) / (3.35 * P(0, s.tz).k) + 50));
+  }
+  function paso(ts) { if (!box) return; raf = G.requestAnimationFrame(paso); var dt = Math.min(.1, (ts - (last || ts)) / 1000); last = ts; if (!D.hidden) { actualizar(dt); dibujar(); } }
+  function cerrar() { if (raf) G.cancelAnimationFrame(raf); if (box && box.parentNode) box.parentNode.removeChild(box); box = null; }
+  function abrir() {
+    cerrar(); nuevo(); last = 0;
+    box = D.createElement("div"); box.style.cssText = "position:fixed;inset:0;background:#050a14;color:#e8eef7;z-index:99995;overflow:auto;font:14px sans-serif;text-align:center;padding:8px";
+    var x = D.createElement("button"); x.textContent = "Cerrar ✕"; x.style.cssText = "float:right;background:#16365f;color:#fff;border:0;border-radius:10px;padding:8px 12px"; x.onclick = cerrar;
+    var h = D.createElement("h2"); h.textContent = "Chrono Fábrica"; h.style.margin = "6px";
+    cv = D.createElement("canvas"); var k = Math.min(3, G.devicePixelRatio || 1); cv.width = W * k; cv.height = H * k; cv.style.cssText = "width:100%;max-width:420px;touch-action:none;border-radius:14px";
+    var a = D.createElement("a"); a.textContent = "Quiero una red privada para mi planta"; a.href = "mailto:contactochronoshield@gmail.com?subject=" + encodeURIComponent("Red privada para mi planta"); a.style.cssText = "display:inline-block;background:#1f7a4d;color:#fff;padding:10px 14px;border-radius:12px;text-decoration:none;margin:8px";
+    var n = D.createElement("p"); n.textContent = "Simulación educativa. No representa un producto real ni una planta concreta."; n.style.cssText = "font-size:11px;opacity:.7";
+    [x, h, cv, a, n].forEach(function (e) { box.appendChild(e); }); D.body.appendChild(box);
+    c = cv.getContext("2d"); c.scale(k, k);
+    cv.addEventListener("pointerdown", function (e) { toque(e, true); }); cv.addEventListener("pointermove", function (e) { if (e.buttons) toque(e, false); });
+    raf = G.requestAnimationFrame(paso);
+  }
+  G.CSNFabrica = { abrir: abrir, cerrar: cerrar };
+})(typeof window !== "undefined" ? window : globalThis);
