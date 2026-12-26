@@ -46,7 +46,7 @@ function tog(id,k,has){var el=document.getElementById(id);if(!has){el.style.disp
 tog('tb','b',B.length>0);tog('tv','v',V.length>0);tog('tt','t',T.length>0);
 if(B.length||V.length||T.length)document.getElementById('cr').innerHTML='© colaboradores de OpenStreetMap (ODbL)'+(T.length?'<br><span style="color:#ffb020">━</span> TransMilenio':'');
 else document.getElementById('cr').textContent='Vista base · datos próximamente';
-var yaw=0.6,pit=0.8,dist=7000,auto=true,idle=0,drag=null,pin=0;
+var yaw=0.6,pit=0.8,dist=3500,auto=true,idle=0,drag=null,pin=0;
 var cy,sy,cp,sp,F,SX=new Float32Array(8),SY=new Float32Array(8);
 function P(i,x,y,z){x-=OX;y-=OY;var X=x*cy-y*sy,Y=x*sy+y*cy,d=dist+Y*cp-z*sp;if(d<150)return false;var k=F/d;SX[i]=W/2+X*k;SY[i]=H*0.56-(Y*sp+z*cp)*k;return true;}
 function poly(a,z){var s=false,i;for(i=0;i+1<a.length;i+=2){if(P(0,a[i],a[i+1],z)){if(s)g.lineTo(SX[0],SY[0]);else{g.moveTo(SX[0],SY[0]);s=true;}}else s=false;}}
