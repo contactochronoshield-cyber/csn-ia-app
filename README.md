@@ -1,3 +1,74 @@
+<!-- CSN-README-V2 -->
+<div align="center">
+
+![Chrono Shield Networks](docs/banner.jpg)
+
+[![Versión](https://img.shields.io/github/v/release/contactochronoshield-cyber/csn-ia-app?label=versi%C3%B3n&color=0b5ed7)](https://github.com/contactochronoshield-cyber/csn-ia-app/releases/latest)
+![Android](https://img.shields.io/badge/Android-7%2B-3ddc84)
+![Hecho en Colombia](https://img.shields.io/badge/Hecho%20en-Colombia-ffcd00)
+
+### [⬇️ Descargar la última versión](https://github.com/contactochronoshield-cyber/csn-ia-app/releases/latest)
+
+[Novedades](#-qué-trae) · [Instalar](#-instalar-en-3-pasos) · [Privacidad](#-privacidad-y-permisos) · [Cómo funciona](#-cómo-funciona) · [Ayudar](#-contribuir) · [Web](https://chronoshieldnetworks.com)
+
+</div>
+
+## ✨ Qué trae
+
+| Función | Para qué sirve |
+|---|---|
+| 💬 Chat CSN | Preguntas de redes y ciberseguridad, con comparaciones |
+| ⚡ Motor liviano | Busca en la biblioteca aunque escribas con errores, sin descargas |
+| 🧠 IA local (experimental) | Escribe `activar ia`. Modelo según la RAM del teléfono (6 GB o más) |
+| 🔐 Chrono Auth (en pruebas) | Códigos de verificación TOTP. Escribe `autenticador` |
+| 🏢 Asesor y antena 3D | Propuestas por sector y antenas 4G, 5G y 6G |
+| 🏭 Chrono Fábrica | Juego de logística sobre redes privadas |
+| 🗺️ Mapa de Bogotá | Avenidas y edificios principales |
+| 📚 Libros | Programación, redes, IA y matemática maya |
+| 🎓 Chrono Tech Nation | Programa de formación de 6 meses para LATAM |
+
+## 📲 Instalar en 3 pasos
+
+1. Abre [la última versión](https://github.com/contactochronoshield-cyber/csn-ia-app/releases/latest) y descarga el `.apk`.
+2. Permite la instalación desde tu navegador cuando Android lo pida.
+3. Abre CSN IA y prueba: `qué es un firewall`.
+
+## 🔒 Privacidad y permisos
+
+- La biblioteca responde dentro del teléfono.
+- La IA local descarga su modelo desde Hugging Face solo si la activas.
+- El Modo Técnico pide ubicación porque Android la exige para leer las antenas.
+- Noticias, búsqueda y funciones en línea sí usan internet.
+
+## 🧩 Cómo funciona
+
+```mermaid
+flowchart LR
+  U[Tu pregunta] --> B{¿Está en la biblioteca?}
+  B -->|Sí| R[Respuesta local]
+  B -->|No| M{¿IA activada?}
+  M -->|Sí| L[Modelo en el teléfono]
+  M -->|No| C[Respuesta guiada]
+```
+
+## ❓ Preguntas frecuentes
+
+<details><summary>¿Funciona sin internet?</summary>La biblioteca sí. La descarga del modelo y las funciones en línea no.</details>
+<details><summary>¿Sirve en un celular antiguo?</summary>Sí, con el motor liviano. La IA local necesita más RAM.</details>
+<details><summary>¿El Modo Técnico reemplaza un analizador?</summary>No. Es un diagnóstico rápido de campo.</details>
+
+## 🤝 Contribuir
+
+1. Haz un *fork* y crea una rama.
+2. Haz tu cambio y pruébalo.
+3. Abre un *pull request* explicando qué resuelve.
+
+¿Encontraste un fallo? Abre un [issue](https://github.com/contactochronoshield-cyber/csn-ia-app/issues). Si es de seguridad, escribe en privado a contactochronoshield@gmail.com.
+
+⭐ Si el proyecto te sirve, déjanos una estrella. Licencia: ver [LICENSE](LICENSE).
+
+---
+
 <div align="center">
 
 <img src="docs/images/csn-ia-banner.svg" alt="CSN IA — Chrono Shield Networks" width="100%">
