@@ -1,0 +1,265 @@
+<!-- CSN-README-V2 -->
+<div align="center">
+
+![Chrono Shield Networks](docs/banner.jpg)
+
+[![Versión](https://img.shields.io/github/v/release/contactochronoshield-cyber/csn-ia-app?label=versi%C3%B3n&color=0b5ed7)](https://github.com/contactochronoshield-cyber/csn-ia-app/releases/latest)
+![Android](https://img.shields.io/badge/Android-7%2B-3ddc84)
+![Hecho en Colombia](https://img.shields.io/badge/Hecho%20en-Colombia-ffcd00)
+
+### [⬇️ Descargar la última versión](https://github.com/contactochronoshield-cyber/csn-ia-app/releases/latest)
+
+[Novedades](#-qué-trae) · [Instalar](#-instalar-en-3-pasos) · [Privacidad](#-privacidad-y-permisos) · [Cómo funciona](#-cómo-funciona) · [Ayudar](#-contribuir) · [Web](https://chronoshieldnetworks.com)
+
+</div>
+
+<img src="docs/mascota.png" alt="Mascota de Chrono Shield Networks" width="260" align="right">
+
+## ✨ Qué trae
+
+| Función | Para qué sirve |
+|---|---|
+| 💬 Chat CSN | Preguntas de redes y ciberseguridad, con comparaciones |
+| ⚡ Motor liviano | Busca en la biblioteca aunque escribas con errores, sin descargas |
+| 🧠 IA local (experimental) | Escribe `activar ia`. Modelo según la RAM del teléfono (6 GB o más) |
+| 🔐 Chrono Auth (en pruebas) | Códigos de verificación TOTP. Escribe `autenticador` |
+| 🏢 Asesor y antena 3D | Propuestas por sector y antenas 4G, 5G y 6G |
+| 🏭 Chrono Fábrica | Juego de logística sobre redes privadas |
+| 🗺️ Mapa de Bogotá | Avenidas y edificios principales |
+| 📚 Libros | Programación, redes, IA y matemática maya |
+| 🎓 Chrono Tech Nation | Programa de formación de 6 meses para LATAM |
+
+## 📲 Instalar en 3 pasos
+
+1. Abre [la última versión](https://github.com/contactochronoshield-cyber/csn-ia-app/releases/latest) y descarga el `.apk`.
+2. Permite la instalación desde tu navegador cuando Android lo pida.
+3. Abre CSN IA y prueba: `qué es un firewall`.
+
+## 🔒 Privacidad y permisos
+
+- La biblioteca responde dentro del teléfono.
+- La IA local descarga su modelo desde Hugging Face solo si la activas.
+- El Modo Técnico pide ubicación porque Android la exige para leer las antenas.
+- Noticias, búsqueda y funciones en línea sí usan internet.
+
+## 🧩 Cómo funciona
+
+```mermaid
+flowchart LR
+  U[Tu pregunta] --> B{¿Está en la biblioteca?}
+  B -->|Sí| R[Respuesta local]
+  B -->|No| M{¿IA activada?}
+  M -->|Sí| L[Modelo en el teléfono]
+  M -->|No| C[Respuesta guiada]
+```
+
+## ❓ Preguntas frecuentes
+
+<details><summary>¿Funciona sin internet?</summary>La biblioteca sí. La descarga del modelo y las funciones en línea no.</details>
+<details><summary>¿Sirve en un celular antiguo?</summary>Sí, con el motor liviano. La IA local necesita más RAM.</details>
+<details><summary>¿El Modo Técnico reemplaza un analizador?</summary>No. Es un diagnóstico rápido de campo.</details>
+
+## 🤝 Contribuir
+
+1. Haz un *fork* y crea una rama.
+2. Haz tu cambio y pruébalo.
+3. Abre un *pull request* explicando qué resuelve.
+
+¿Encontraste un fallo? Abre un [issue](https://github.com/contactochronoshield-cyber/csn-ia-app/issues). Si es de seguridad, escribe en privado a contactochronoshield@gmail.com.
+
+⭐ Si el proyecto te sirve, déjanos una estrella. Licencia: ver [LICENSE](LICENSE).
+
+---
+
+<div align="center">
+
+<img src="docs/images/csn-ia-banner.svg" alt="CSN IA — Chrono Shield Networks" width="100%">
+
+# CSN IA
+
+### Ciberseguridad, privacidad y aprendizaje digital desde Android.
+
+**Un proyecto de Chrono Shield Networks**
+
+[Español](README.md) · [English](README.en.md) · [Português](README.pt.md) · [Українська](README.uk.md)
+
+[Repositorio](https://github.com/contactochronoshield-cyber/csn-ia-app) ·
+[Organización](https://github.com/contactochronoshield-cyber) ·
+[Sitio web](https://chronoshieldnetworks.com)
+
+[LinkedIn de Chrono Shield Networks](https://www.linkedin.com/in/chrono-systems-a55a503a0/) ·
+[Colaborador del proyecto](https://www.linkedin.com/in/sokolyk-vasyl/)
+
+![Android 7.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84)
+![Versión](https://img.shields.io/badge/versión-1.9.15-2563eb)
+![Licencia](https://img.shields.io/github/license/contactochronoshield-cyber/csn-ia-app)
+
+</div>
+
+---
+
+## ¿Qué es CSN IA?
+
+CSN IA es una aplicación Android desarrollada por **Chrono Shield Networks**, empresa registrada en la Cámara de Comercio de Bogotá, Colombia.
+
+El proyecto integra herramientas de asistencia digital, orientación en ciberseguridad, privacidad, aprendizaje interactivo y visualización geográfica.
+
+Su objetivo es acercar conocimientos y herramientas tecnológicas a usuarios que desean comprender mejor la seguridad digital y las redes.
+
+## Características
+
+| Módulo | Descripción |
+|---|---|
+| Asistente CSN IA | Orientación y consultas sobre ciberseguridad, redes y tecnología. |
+| Biblioteca local | Respuestas basadas en contenidos almacenados en el dispositivo. |
+| Análisis de mensajes | Ayuda a identificar señales habituales de phishing, suplantación y fraude. |
+| Chrono Lab | Entorno educativo con ejercicios y experiencias interactivas. |
+| Bogotá 3D | Visualización geográfica tridimensional. |
+| Tinta Cifrada | Experiencia creativa que transforma frases en diseños visuales. |
+| Aprendizaje tecnológico | Contenidos sobre redes, privacidad y seguridad digital. |
+
+La disponibilidad de las funciones depende de la versión, los módulos instalados y la conectividad. El análisis automatizado no garantiza detectar todos los fraudes.
+
+## Capturas del proyecto
+
+### Analizador de mensajes
+![Analizador de mensajes](docs/img/captura-analizador.png)
+
+### Experiencia multilingüe
+![Interfaz multilingüe](docs/img/captura-idiomas.png)
+
+### Cubo educativo
+![Cubo interactivo](docs/img/captura-cubo.png)
+
+<!-- CSN-NOVEDADES -->
+## 🆕 Novedades de la v1.9.x
+
+| Función | Estado |
+|---|---|
+| 🛡️ **Escudo de QR**: revisa el enlace de un QR antes de abrirlo | ✅ Disponible |
+| 📚 **Libros** de la comunidad | ✅ Disponible |
+| 🗺️ **Mapa de calor 3D de señal** sin internet (pasos, brújula y el nivel que tú marcas) | ✅ Disponible · lectura automática de señal 🛠️ en desarrollo |
+| 🧊 **Cubo de llaves**: la llave nace de tus toques, movimiento y tiempo; cifra texto y archivos con AES-256-GCM | ✅ Disponible · mensajería por Bluetooth/Wi-Fi Direct sin internet 🛠️ en desarrollo |
+| 🏭 **Chrono Fábrica**: juego para aprender cómo se arma una red 5G privada en una bodega | ✅ Disponible |
+| 📡 **Antenas 4G/5G/6G** animadas y guía para técnicos de telecomunicaciones (fibra y antenas) | ✅ Disponible |
+| 🤖 **La IA en tu teléfono**: páginas animadas, centro de datos vs. chip | ✅ Disponible |
+| 📱 **Tu teléfono y la IA**: analiza tu equipo en el propio teléfono (memoria, procesador, chip) para adaptar la app. Nada sale del dispositivo | ✅ Disponible |
+| 💡 **Sugerencias en el chat** cuando una pregunta no se entiende | ✅ Disponible |
+| 🎄 Tema navideño (24 dic – 6 ene) | ✅ Disponible |
+
+### 🧠 IA local opcional
+Escribe **"activar ia"** en el chat y la app descarga un modelo pequeño para responder en tu teléfono, sin enviar tus preguntas a ningún servidor.
+
+- Es **opcional** y solo ocurre si tú lo pides.
+- Según tu memoria: equipos livianos usan solo la biblioteca de CSN; equipos medios descargan Qwen3-0.6B (~350 MB); equipos potentes descargan Gemma (~2,6 GB).
+- Los modelos se descargan **una vez** desde Hugging Face y se ejecutan con el runtime LiteRT-LM de Google. Es un paso intermedio: nuestro objetivo es un **Motor CSN propio** que use la NPU del teléfono.
+- El detector de NPU hoy **estima** si tu chip trae una; todavía no la usa para generar texto.
+
+### 💳 Pagos
+- **CSN Pro, licencias empresariales y Pocket Node (nodo ESP32 hecho a pedido)** se pagan por **PayPal**.
+- Escribe a **contactochronoshield@gmail.com**. Te enviamos el **enlace oficial de pago** desde ese correo.
+- Envía el comprobante a ese mismo correo y recibirás tu código de activación.
+- El Pocket Node se paga antes de fabricarlo; el envío y la aduana corren por cuenta del cliente.
+- **CSN nunca te pide contraseñas ni datos de tarjeta por chat o mensaje.** Si alguien te cobra desde otro correo o número, no es CSN.
+<!--PAYPAL_BOTON-->
+
+## Idiomas
+
+La interfaz incluye opciones para español, inglés, portugués y estonio.
+
+La documentación de este repositorio también está disponible en ucraniano.
+
+## Requisitos
+
+- Android 7.0 o superior.
+- Versión mínima declarada: API 24.
+- Conexión a Internet para las funciones que dependen de servicios externos.
+
+## Última versión
+
+**CSN IA v1.9.20** · Android
+
+El código fuente de esta versión está publicado en GitHub.
+La compilación del APK se realiza mediante GitHub Actions.
+
+- [Código fuente v1.9.20](https://github.com/contactochronoshield-cyber/csn-ia-app/tree/v1.9.20)
+- [Compilaciones y APK](https://github.com/contactochronoshield-cyber/csn-ia-app/actions)
+- [Todas las versiones](https://github.com/contactochronoshield-cyber/csn-ia-app/releases)
+
+## Instalación y compilación
+
+Clona el repositorio:
+
+```bash
+git clone https://github.com/contactochronoshield-cyber/csn-ia-app.git
+cd csn-ia-app
+```
+
+El proyecto utiliza Gradle y dispone de automatización de compilaciones mediante GitHub Actions.
+
+Consulta la pestaña **Actions** del repositorio para revisar las ejecuciones y los artefactos disponibles.
+
+Para consultar las instrucciones y requisitos de compilación, revisa la documentación del proyecto antes de generar una versión.
+
+## Arquitectura y privacidad
+
+CSN IA combina recursos locales con funciones que pueden utilizar servicios externos.
+
+Principios del proyecto:
+
+- Priorizar el procesamiento local cuando la función lo permite.
+- Evitar solicitudes externas innecesarias.
+- Documentar las funciones que requieren conectividad.
+- No incluir credenciales ni claves privadas en el repositorio.
+- Revisar los cambios antes de publicar nuevas versiones.
+
+Consulta [PRIVACY.md](PRIVACY.md) y [SECURITY.md](SECURITY.md).
+
+## Seguridad
+
+Si encuentras una vulnerabilidad, evita publicar credenciales, datos personales o detalles que permitan reproducir un problema de seguridad en una incidencia pública.
+
+Consulta las indicaciones de [SECURITY.md](SECURITY.md).
+
+Contacto: **contactochronoshield@gmail.com**
+
+## Contribuciones
+
+Desarrolladores, estudiantes y profesionales pueden explorar el proyecto y contribuir.
+
+1. Crea un fork.
+2. Abre una rama para tus modificaciones.
+3. Documenta los cambios.
+4. Ejecuta las comprobaciones disponibles.
+5. Envía un Pull Request.
+
+Consulta [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Organización
+
+**Chrono Shield Networks**
+
+Bogotá, Colombia.
+
+- Sitio web: https://chronoshieldnetworks.com
+- GitHub: https://github.com/contactochronoshield-cyber
+- LinkedIn: https://www.linkedin.com/in/chrono-systems-a55a503a0/
+- Correo: contactochronoshield@gmail.com
+
+---
+
+<div align="center">
+
+**CSN IA — Chrono Shield Networks**
+
+Tecnología · Redes · Privacidad · Ciberseguridad · Aprendizaje
+
+</div>
+
+<!-- CSN-PINTEREST-IMPACT -->
+## Pinterest y presencia digital
+
+Chrono Shield Networks ha superado el millón de visualizaciones en Pinterest. Este es un hito alcanzado; las métricas son dinámicas y pueden subir o bajar.
+
+- [Pinterest — enlace 1](https://pin.it/52GHTyalp)
+- [Pinterest — enlace 2](https://pin.it/2WKw5s49R)
