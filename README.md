@@ -29,6 +29,23 @@
 | 📚 Libros | Programación, redes, IA y matemática maya |
 | 🎓 Chrono Tech Nation | Programa de formación de 6 meses para LATAM |
 
+<!-- CSN-LAB-SENAL -->
+## 📡 Nuevo: aprende telecomunicaciones con tu propia antena
+
+Chrono Lab tiene una terminal que lee la señal real de tu teléfono.
+
+```
+$ senal
+$ mision
+$ comprobar
+```
+
+- **Modo Técnico:** dBm, red, PCI y alineación de antena.
+- **CSN Campo:** informe de señal antes y después de un trabajo.
+
+### 🏆 Reto de Señal Colombia
+Mide, mejora tu señal y [comparte tu resultado](https://github.com/contactochronoshield-cyber/csn-ia-app/issues/new?template=reto-senal.yml). No publiques tu dirección ni datos personales.
+
 ## 📲 Instalar en 3 pasos
 
 1. Abre [la última versión](https://github.com/contactochronoshield-cyber/csn-ia-app/releases/latest) y descarga el `.apk`.

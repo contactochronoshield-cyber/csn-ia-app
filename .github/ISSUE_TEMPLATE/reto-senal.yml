@@ -1,0 +1,19 @@
+name: Reto de Señal
+description: Comparte cuánto mejoraste tu señal
+title: "[Reto] "
+body:
+  - type: markdown
+    attributes:
+      value: "Este reporte es público. No escribas direcciones, teléfonos ni datos personales."
+  - type: input
+    attributes: { label: "Ciudad (sin dirección)" }
+  - type: input
+    attributes: { label: "Antes (dBm y WiFi o móvil)" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: "Después (dBm)" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "¿Qué cambiaste?" }
+  - type: input
+    attributes: { label: "Modelo de teléfono" }
