@@ -71,33 +71,6 @@ flowchart LR
 
 ---
 
-<div align="center">
-
-<img src="docs/images/csn-ia-banner.svg" alt="CSN IA — Chrono Shield Networks" width="100%">
-
-# CSN IA
-
-### Ciberseguridad, privacidad y aprendizaje digital desde Android.
-
-**Un proyecto de Chrono Shield Networks**
-
-[Español](README.md) · [English](README.en.md) · [Português](README.pt.md) · [Українська](README.uk.md)
-
-[Repositorio](https://github.com/contactochronoshield-cyber/csn-ia-app) ·
-[Organización](https://github.com/contactochronoshield-cyber) ·
-[Sitio web](https://chronoshieldnetworks.com)
-
-[LinkedIn de Chrono Shield Networks](https://www.linkedin.com/in/chrono-systems-a55a503a0/) ·
-[Colaborador del proyecto](https://www.linkedin.com/in/sokolyk-vasyl/)
-
-![Android 7.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84)
-![Versión](https://img.shields.io/badge/versión-1.9.15-2563eb)
-![Licencia](https://img.shields.io/github/license/contactochronoshield-cyber/csn-ia-app)
-
-</div>
-
----
-
 ## ¿Qué es CSN IA?
 
 CSN IA es una aplicación Android desarrollada por **Chrono Shield Networks**, empresa registrada en la Cámara de Comercio de Bogotá, Colombia.
