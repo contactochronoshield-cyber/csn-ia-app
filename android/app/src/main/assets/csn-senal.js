@@ -40,6 +40,6 @@ function abrir(){cerrar();box=D.createElement('div');box.style.cssText='position
  reloj=setInterval(function(){var m=alerta!==null&&medida();if(m&&m.v<alerta){decir('⚠ ALERTA: '+m.v+' dBm');if(W.navigator.vibrate)W.navigator.vibrate(200);}},3000);}
 if(!D||!D.addEventListener)return;
 W.addEventListener('load',function(){
- if(/lab\.html/.test(W.location.pathname)){var b=D.createElement('button');b.textContent='📡 Señal real';b.style.cssText='position:fixed;right:12px;bottom:70px;z-index:9999;background:#1f7a4d;color:#fff;border:0;border-radius:22px;padding:12px 16px';b.onclick=abrir;D.body.appendChild(b);}
+ if(/lab\.html/.test(W.location.pathname)){var b=D.createElement('button');b.textContent='📡 Señal real';b.style.cssText='position:fixed;right:12px;bottom:140px;z-index:9999;background:#1f7a4d;color:#fff;border:0;border-radius:22px;padding:12px 16px';b.onclick=abrir;D.body.appendChild(b);}
  var prev=W.localAsk;if(prev)W.localAsk=function(q){if(/^\s*(lab|terminal)\s+(de\s+)?se[nñ]al\s*$/i.test(q))return abrir();return prev(q);};});
 })(typeof window!=='undefined'?window:globalThis);

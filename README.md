@@ -15,6 +15,15 @@
 
 <img src="docs/mascota.png" alt="Mascota de Chrono Shield Networks" width="260" align="right">
 
+<!-- CSN-FINAL-README -->
+## 🆕 Lo último
+
+- **Buscar:** resultados de la biblioteca mientras escribes.
+- **Me perdí:** tu ubicación GPS, para compartirla o llamar al 123.
+- **Botones rápidos en el chat.**
+- **Más sobre CSN:** servicios, hardware, comparaciones y computación cuántica.
+- **Imágenes en el chat:** Chrono Node Mesh y nuestro personaje.
+
 ## ✨ Qué trae
 
 | Función | Para qué sirve |
