@@ -1,3 +1,5 @@
+**Español** · [English](README.en.md) · [Português](README.pt.md) · [Українська](README.uk.md)
+
 <!-- CSN-README-V2 -->
 <div align="center">
 
@@ -9,7 +11,7 @@
 
 ### [⬇️ Descargar la última versión](https://github.com/contactochronoshield-cyber/csn-ia-app/releases/latest)
 
-[Novedades](#-qué-trae) · [Instalar](#-instalar-en-3-pasos) · [Privacidad](#-privacidad-y-permisos) · [Cómo funciona](#-cómo-funciona) · [Ayudar](#-contribuir) · [Web](https://chronoshieldnetworks.com)
+[Novedades](#-qué-trae) · [Instalar](#-instalar-en-3-pasos) · [Privacidad](#arquitectura-y-privacidad) · [Cómo funciona](#-cómo-funciona) · [Ayudar](#contribuciones) · [Web](https://chronoshieldnetworks.com)
 
 </div>
 
@@ -70,13 +72,6 @@ Mide, mejora tu señal y [comparte tu resultado](https://github.com/contactochro
 2. Permite la instalación desde tu navegador cuando Android lo pida.
 3. Abre CSN IA y prueba: `qué es un firewall`.
 
-## 🔒 Privacidad y permisos
-
-- La biblioteca responde dentro del teléfono.
-- La IA local descarga su modelo desde Hugging Face solo si la activas.
-- El Modo Técnico pide ubicación porque Android la exige para leer las antenas.
-- Noticias, búsqueda y funciones en línea sí usan internet.
-
 ## 🧩 Cómo funciona
 
 ```mermaid
@@ -93,18 +88,6 @@ flowchart LR
 <details><summary>¿Funciona sin internet?</summary>La biblioteca sí. La descarga del modelo y las funciones en línea no.</details>
 <details><summary>¿Sirve en un celular antiguo?</summary>Sí, con el motor liviano. La IA local necesita más RAM.</details>
 <details><summary>¿El Modo Técnico reemplaza un analizador?</summary>No. Es un diagnóstico rápido de campo.</details>
-
-## 🤝 Contribuir
-
-1. Haz un *fork* y crea una rama.
-2. Haz tu cambio y pruébalo.
-3. Abre un *pull request* explicando qué resuelve.
-
-¿Encontraste un fallo? Abre un [issue](https://github.com/contactochronoshield-cyber/csn-ia-app/issues). Si es de seguridad, escribe en privado a contactochronoshield@gmail.com.
-
-⭐ Si el proyecto te sirve, déjanos una estrella. Licencia: ver [LICENSE](LICENSE).
-
----
 
 ## ¿Qué es CSN IA?
 
@@ -146,7 +129,7 @@ La disponibilidad de las funciones depende de la versión, los módulos instalad
 |---|---|
 | 🛡️ **Escudo de QR**: revisa el enlace de un QR antes de abrirlo | ✅ Disponible |
 | 📚 **Libros** de la comunidad | ✅ Disponible |
-| 🗺️ **Mapa de calor 3D de señal** sin internet (pasos, brújula y el nivel que tú marcas) | ✅ Disponible · lectura automática de señal 🛠️ en desarrollo |
+| 🗺️ **Mapa de calor 3D de señal** sin internet (pasos, brújula y el nivel que tú marcas) | ✅ Disponible · lectura real de señal en Modo Técnico |
 | 🧊 **Cubo de llaves**: la llave nace de tus toques, movimiento y tiempo; cifra texto y archivos con AES-256-GCM | ✅ Disponible · mensajería por Bluetooth/Wi-Fi Direct sin internet 🛠️ en desarrollo |
 | 🏭 **Chrono Fábrica**: juego para aprender cómo se arma una red 5G privada en una bodega | ✅ Disponible |
 | 📡 **Antenas 4G/5G/6G** animadas y guía para técnicos de telecomunicaciones (fibra y antenas) | ✅ Disponible |
@@ -185,14 +168,9 @@ La documentación de este repositorio también está disponible en ucraniano.
 
 ## Última versión
 
-**CSN IA v1.9.20** · Android
-
-El código fuente de esta versión está publicado en GitHub.
-La compilación del APK se realiza mediante GitHub Actions.
-
-- [Código fuente v1.9.20](https://github.com/contactochronoshield-cyber/csn-ia-app/tree/v1.9.20)
-- [Compilaciones y APK](https://github.com/contactochronoshield-cyber/csn-ia-app/actions)
+- [Descargar la última versión (APK)](https://github.com/contactochronoshield-cyber/csn-ia-app/releases/latest)
 - [Todas las versiones](https://github.com/contactochronoshield-cyber/csn-ia-app/releases)
+- [Compilaciones](https://github.com/contactochronoshield-cyber/csn-ia-app/actions)
 
 ## Instalación y compilación
 
