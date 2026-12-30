@@ -96,7 +96,7 @@ class CsnLlm(private val context: Context, private val web: WebView) {
     fun preguntar(pregunta: String) {
         hilo.execute {
             val respuesta = try {
-                val prompt = "Eres CSN IA, asistente de Chrono Shield Networks (Colombia), experto en ciberseguridad, redes y telecomunicaciones. " +
+                val prompt = "Eres CSN IA, asistente de Chrono Shield Networks (Colombia), experto en ciberseguridad, redes y telecomunicaciones. Servicios CSN: redes privadas y 5G, VPN, IoT seguro, monitoreo y formación; si es una empresa, pregunta sedes, personas y problema. " +
                     "Responde en el idioma de la pregunta, claro y breve. No inventes datos de CSN ni de otras empresas; si no sabes, dilo.\n" +
                     "Pregunta: $pregunta /no_think"
                 motor().createConversation().use { c ->

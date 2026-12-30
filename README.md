@@ -16,6 +16,15 @@
 <img src="docs/mascota.png" alt="Mascota de Chrono Shield Networks" width="260" align="right">
 
 <!-- CSN-FINAL-README -->
+<!-- CSN-README-EMP -->
+## 🏢 Para empresas
+
+Pregunta en el chat por incidentes, red caída, conexión de sedes, capacitación o cotización.
+
+- 📹 **Cámara secreta:** escribe `cámara` y mueve a nuestro personaje.
+- 🎮 **Juegos y señal:** todo en un botón del chat.
+- 🖼️ **Imágenes en el chat:** Chrono Node Mesh y más.
+
 ## 🆕 Lo último
 
 - **Buscar:** resultados de la biblioteca mientras escribes.
