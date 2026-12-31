@@ -253,3 +253,4 @@ Chrono Shield Networks ha superado el millón de visualizaciones en Pinterest. E
 ## 🎮 Juegos
 
 - 👽 **Primer Contacto**: hackea alienígenas resolviendo retos de ciberseguridad.
+- 🎣 **Caza el phishing**: decide si cada mensaje es trampa o es seguro.
