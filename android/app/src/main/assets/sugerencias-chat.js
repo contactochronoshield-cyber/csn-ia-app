@@ -31,7 +31,7 @@
     nodo.textContent = S.length ? "No tengo una respuesta exacta para eso, pero puede que te sirva alguno de estos temas. Toca el que más se parezca:" : "Eso todavía no está en mi biblioteca. Intenta con otras palabras, o pregúntame por redes privadas, antenas 4G/5G/6G, Wi-Fi, estafas, QR o cifrado.";
     if (!S.length) return;
     var box = D.createElement("div"); box.style.cssText = "margin-top:8px;display:flex;flex-direction:column;gap:6px";
-    S.forEach(function (e) { var b = D.createElement("button"); b.type = "button"; b.textContent = e.titulo || e.id; b.style.cssText = "text-align:left;background:#16365f;color:#fff;border:1px solid #2a5a9a;border-radius:10px;padding:8px 10px;font-size:13px"; b.onclick = function () { mostrar(e.respuesta || ""); }; box.appendChild(b); });
+    S.forEach(function (e) { var b = D.createElement("button"); b.type = "button"; b.textContent = e.titulo || e.id; b.style.cssText = "display:block;width:100%;box-sizing:border-box;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.4;background:#f1f5f9;color:#1e293b;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:13px;cursor:pointer"; b.onclick = function () { mostrar(e.respuesta || ""); }; box.appendChild(b); });
     nodo.appendChild(box);
   }
   function init() {
