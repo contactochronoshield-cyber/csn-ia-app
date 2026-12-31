@@ -249,3 +249,7 @@ Chrono Shield Networks ha superado el millón de visualizaciones en Pinterest. E
 
 - [Pinterest — enlace 1](https://pin.it/52GHTyalp)
 - [Pinterest — enlace 2](https://pin.it/2WKw5s49R)
+
+## 🎮 Juegos
+
+- 👽 **Primer Contacto**: hackea alienígenas resolviendo retos de ciberseguridad.
