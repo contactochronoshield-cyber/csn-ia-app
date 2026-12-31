@@ -15,6 +15,7 @@
       ["🔐", "Cubo de llaves", function () { G.CSNCripto && G.CSNCripto.abrir(); }],
       ["🏭", "Chrono Fábrica (juego)", function () { G.CSNFabrica && G.CSNFabrica.abrir(); }]
     ];
+    t.push(["👽", "Primer Contacto (juego)", function () { G.CSNPrimerContacto && G.CSNPrimerContacto.abrir(); }]);
     if (D.getElementById("n-qr")) t.push(["🔍", "Escudo de QR", function () { clic("n-qr"); }]);
     if (D.getElementById("n-libros")) t.push(["📚", "Libros", function () { clic("n-libros"); }]);
     if (G.CSNNavidad) t.push(["🎄", "Tema navideño: activar/desactivar", function () { G.CSNNavidad.alternar(); }]);
