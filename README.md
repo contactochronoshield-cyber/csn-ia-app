@@ -122,6 +122,18 @@ La disponibilidad de las funciones depende de la versión, los módulos instalad
 ### Cubo educativo
 ![Cubo interactivo](docs/img/captura-cubo.png)
 
+<!-- CSN-FABRICA-MUNDO -->
+## 🏭 Nuevo: Mundo Fábrica
+
+Toca **Fábrica** en el chat, maneja el montacargas, entrega cajas y gana estrellas.
+
+- **Personajes:** la mascota CSN y otros gratis; los demás se desbloquean con estrellas.
+- **Tu almacén:** estanterías, ampliaciones, trabajadores y mejoras.
+- **6 mapas:** bodega, supermercado, fábrica, puerto, aeropuerto y centro comercial.
+- **Robot compañero:** señala cajas, recoge estrellas y avisa pedidos urgentes.
+
+**[⬇️ Descargar la última versión](https://github.com/contactochronoshield-cyber/csn-ia-app/releases/latest)**
+
 <!-- CSN-NOVEDADES -->
 ## 🆕 Novedades de la v1.9.x
 

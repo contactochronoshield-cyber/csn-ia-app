@@ -17,8 +17,8 @@
 [Chrono Shield Networks у LinkedIn](https://www.linkedin.com/in/chrono-systems-a55a503a0/) ·
 [Учасник проєкту](https://www.linkedin.com/in/sokolyk-vasyl/)
 
-![Android 7.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84)
-![Версія](https://img.shields.io/badge/версія-1.9.15-2563eb)
+![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-3DDC84)
+[![версія](https://img.shields.io/github/v/release/contactochronoshield-cyber/csn-ia-app?label=%D0%B2%D0%B5%D1%80%D1%81%D1%96%D1%8F&color=2563eb)](https://github.com/contactochronoshield-cyber/csn-ia-app/releases/latest)
 ![Ліцензія](https://img.shields.io/github/license/contactochronoshield-cyber/csn-ia-app)
 
 </div>
@@ -57,6 +57,18 @@ CSN IA — це застосунок для Android, розроблений **Ch
 
 ### Навчальний куб
 ![Інтерактивний куб](docs/img/captura-cubo.png)
+
+<!-- CSN-FABRICA-MUNDO -->
+## 🏭 Нове: Світ Фабрики
+
+Натисніть **Fábrica** в чаті, керуйте навантажувачем, доставляйте коробки та заробляйте зірки.
+
+- **Персонажі:** талісман CSN та інші безкоштовні; решта відкриваються за зірки.
+- **Ваш склад:** стелажі, розширення, працівники та покращення.
+- **6 карт:** склад, супермаркет, фабрика, морський порт, аеропорт і торговий центр.
+- **Робот-помічник:** показує коробки, збирає зірки та повідомляє про термінові замовлення.
+
+**[⬇️ Завантажити останню версію](https://github.com/contactochronoshield-cyber/csn-ia-app/releases/latest)**
 
 <!-- CSN-NOVEDADES -->
 ## 🆕 Новинки v1.9.x
@@ -179,3 +191,8 @@ Chrono Shield Networks подолала позначку в один мільй�
 
 - [Pinterest — посилання 1](https://pin.it/52GHTyalp)
 - [Pinterest — посилання 2](https://pin.it/2WKw5s49R)
+
+## 🎮 Ігри
+
+- 👽 **Перший контакт**: зламуйте прибульців, розв’язуючи завдання з кібербезпеки.
+- 🎣 **Спіймай фішинг**: визначте, чи є кожне повідомлення пасткою.

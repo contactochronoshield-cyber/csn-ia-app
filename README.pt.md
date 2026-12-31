@@ -17,8 +17,8 @@
 [Chrono Shield Networks no LinkedIn](https://www.linkedin.com/in/chrono-systems-a55a503a0/) ·
 [Colaborador do projeto](https://www.linkedin.com/in/sokolyk-vasyl/)
 
-![Android 7.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84)
-![Versão](https://img.shields.io/badge/versão-1.9.15-2563eb)
+![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-3DDC84)
+[![versão](https://img.shields.io/github/v/release/contactochronoshield-cyber/csn-ia-app?label=vers%C3%A3o&color=2563eb)](https://github.com/contactochronoshield-cyber/csn-ia-app/releases/latest)
 ![Licença](https://img.shields.io/github/license/contactochronoshield-cyber/csn-ia-app)
 
 </div>
@@ -57,6 +57,18 @@ A disponibilidade dos recursos depende da versão do aplicativo, dos módulos in
 
 ### Cubo educativo
 ![Cubo interativo](docs/img/captura-cubo.png)
+
+<!-- CSN-FABRICA-MUNDO -->
+## 🏭 Novo: Mundo Fábrica
+
+Toque em **Fábrica** no chat, dirija a empilhadeira, entregue caixas e ganhe estrelas.
+
+- **Personagens:** o mascote CSN e outros são grátis; os demais são desbloqueados com estrelas.
+- **Seu armazém:** prateleiras, ampliações, trabalhadores e melhorias.
+- **6 mapas:** galpão, supermercado, fábrica, porto, aeroporto e shopping.
+- **Robô companheiro:** indica caixas, recolhe estrelas e avisa pedidos urgentes.
+
+**[⬇️ Baixar a versão mais recente](https://github.com/contactochronoshield-cyber/csn-ia-app/releases/latest)**
 
 <!-- CSN-NOVEDADES -->
 ## 🆕 Novidades da v1.9.x
@@ -179,3 +191,8 @@ A Chrono Shield Networks ultrapassou um milhão de visualizações no Pinterest.
 
 - [Pinterest — link 1](https://pin.it/52GHTyalp)
 - [Pinterest — link 2](https://pin.it/2WKw5s49R)
+
+## 🎮 Jogos
+
+- 👽 **Primeiro Contato**: hackeie alienígenas resolvendo desafios de cibersegurança.
+- 🎣 **Cace o phishing**: decida se cada mensagem é armadilha ou segura.
