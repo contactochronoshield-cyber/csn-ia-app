@@ -5,6 +5,8 @@
 
 ![Chrono Shield Networks](docs/banner.jpg)
 
+**Versión actual: 1.9.31**
+
 [![Versión](https://img.shields.io/github/v/release/contactochronoshield-cyber/csn-ia-app?label=versi%C3%B3n&color=0b5ed7)](https://github.com/contactochronoshield-cyber/csn-ia-app/releases/latest)
 ![Android](https://img.shields.io/badge/Android-7%2B-3ddc84)
 ![Hecho en Colombia](https://img.shields.io/badge/Hecho%20en-Colombia-ffcd00)
@@ -147,7 +149,7 @@ Toca **Fábrica** en el chat, maneja el montacargas, entrega cajas y gana estrel
 | 📡 **Antenas 4G/5G/6G** animadas y guía para técnicos de telecomunicaciones (fibra y antenas) | ✅ Disponible |
 | 🤖 **La IA en tu teléfono**: páginas animadas, centro de datos vs. chip | ✅ Disponible |
 | 📱 **Tu teléfono y la IA**: analiza tu equipo en el propio teléfono (memoria, procesador, chip) para adaptar la app. Nada sale del dispositivo | ✅ Disponible |
-| 💡 **Sugerencias en el chat** cuando una pregunta no se entiende | ✅ Disponible |
+
 | 🎄 Tema navideño (24 dic – 6 ene) | ✅ Disponible |
 
 ### 🧠 IA local opcional
