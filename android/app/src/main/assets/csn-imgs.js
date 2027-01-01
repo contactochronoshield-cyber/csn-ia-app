@@ -8,6 +8,5 @@ W.CSNImgs={responder:responder,mesh:function(q){return /node ?mesh|nodo ?mesh/.t
 if(!W.addEventListener)return;
 W.addEventListener('load',function(){var prev=W.localAsk;W.localAsk=function(q){var r=responder(q);
  if(r){setTimeout(function(){W.add(r,'bot');},180);return;}
- if(W.CSNImgs.mesh(q))setTimeout(function(){W.add('Chrono Node Mesh\n[img:nodemesh]','bot');},900);
  return prev(q);};});
 })(typeof window!=='undefined'?window:globalThis);
