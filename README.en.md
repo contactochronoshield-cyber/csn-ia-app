@@ -101,6 +101,7 @@ Type `juegos` in the chat to open the factory. In the Chrono Lab terminal type `
 | 🗺️ **3D signal heat map**, offline (steps, compass and the level you mark) | ✅ Available · automatic signal reading 🛠️ in development |
 | 🧊 **Key Cube**: the key is born from your touches, motion and time; encrypts text and files with AES-256-GCM | ✅ Available · Bluetooth/Wi-Fi Direct offline messaging 🛠️ in development |
 | 🏭 **Chrono Factory**: a game that teaches how a private 5G network is built in a warehouse | ✅ Available |
+| 🛒 **Factory Shop** | Buy characters (engineer with cap, CSN Boss), upgrades and extras with the coins you earn delivering boxes. Daily missions, a grumpy boss and a mischievous cat that steals your stars. |
 | 📡 Animated **4G/5G/6G antennas** and a guide for telecom technicians (fiber and antennas) | ✅ Available |
 | 🤖 **AI on your phone**: animated pages, data center vs. chip | ✅ Available |
 | 📱 **Your phone and AI**: analyzes your device on the phone itself (memory, processor, chip) to adapt the app. Nothing leaves the device | ✅ Available |

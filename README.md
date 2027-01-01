@@ -47,6 +47,7 @@ Pregunta en el chat por incidentes, red caída, conexión de sedes, capacitació
 | 🔐 Chrono Auth (en pruebas) | Códigos de verificación TOTP. Escribe `autenticador` |
 | 🏢 Asesor y antena 3D | Propuestas por sector y antenas 4G, 5G y 6G |
 | 🏭 Chrono Fábrica | Juego de logística sobre redes privadas |
+| 🛒 **Tienda de la Fábrica** | Compra personajes (ingeniero con gorra, Jefe CSN), mejoras y extras con las monedas que ganas entregando cajas. Misiones diarias, jefe gruñón y un gato travieso que te quita estrellas. |
 | 🗺️ Mapa de Bogotá | Avenidas y edificios principales |
 | 📚 Libros | Programación, redes, IA y matemática maya |
 | 🎓 Chrono Tech Nation | Programa de formación de 6 meses para LATAM |

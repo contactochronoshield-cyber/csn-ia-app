@@ -258,7 +258,7 @@
   }
   function idioma(t) { return (W.CSNLibros && W.CSNLibros.idioma(t)) || 'es'; }
   var prev = W.localAsk;
-  W.localAsk = function (t) {
+  var tinta = W.localAsk = function (t) {
     var n = norm(t);
     if (esperando) {
       var e = esperando; esperando = null;
@@ -271,7 +271,8 @@
       esperando = { L: L }; setTimeout(function () { W.add(TX[L].pide, 'bot'); }, 180); return;
     }
     if (/^(tinta cifrada|cipher ink|tatuaje cifrado|tinta)$/.test(n)) { var L2 = idioma(t); esperando = { L: L2 }; setTimeout(function () { W.add(TX[L2].pide, 'bot'); }, 180); return; }
+    if (W.__tsolo) { W.__tno = 1; return; }
     return prev.apply(this, arguments);
   };
-  W.CSNTinta = { disenar: disenar, sha256: sha256, enBrazo: enBrazo };
+  W.CSNTinta = { disenar: disenar, sha256: sha256, enBrazo: enBrazo, tomar: function (t) { W.__tsolo = 1; W.__tno = 0; try { tinta(t); } finally { W.__tsolo = 0; } return !W.__tno; } };
 })(window);

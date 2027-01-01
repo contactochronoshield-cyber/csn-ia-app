@@ -101,6 +101,7 @@ No chat, digite `juegos` para abrir a fábrica. No terminal do Chrono Lab, digit
 | 🗺️ **Mapa de calor 3D de sinal** offline (passos, bússola e o nível que você marca) | ✅ Disponível · leitura automática de sinal 🛠️ em desenvolvimento |
 | 🧊 **Cubo de chaves**: a chave nasce dos seus toques, movimento e tempo; cifra texto e arquivos com AES-256-GCM | ✅ Disponível · mensagens por Bluetooth/Wi-Fi Direct sem internet 🛠️ em desenvolvimento |
 | 🏭 **Chrono Fábrica**: jogo para aprender como se monta uma rede 5G privada em um galpão | ✅ Disponível |
+| 🛒 **Loja da Fábrica** | Compre personagens (engenheiro de boné, Chefe CSN), melhorias e extras com as moedas que você ganha entregando caixas. Missões diárias, chefe rabugento e um gato travesso que rouba suas estrelas. |
 | 📡 **Antenas 4G/5G/6G** animadas e guia para técnicos de telecom (fibra e antenas) | ✅ Disponível |
 | 🤖 **A IA no seu celular**: páginas animadas, data center vs. chip | ✅ Disponível |
 | 📱 **Seu celular e a IA**: analisa o aparelho no próprio celular (memória, processador, chip) para adaptar o app. Nada sai do dispositivo | ✅ Disponível |
