@@ -11,8 +11,8 @@ android {
         applicationId "net.chronoshield.iaapp"
         minSdk 26
         targetSdk 35
-        versionCode 83
-        versionName "1.9.37"
+        versionCode 84
+        versionName "1.9.38"
     }
 
     signingConfigs {
