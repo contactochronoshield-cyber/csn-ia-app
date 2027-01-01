@@ -1,0 +1,71 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Fábrica CSN</title>
+<style>
+:root{color-scheme:dark}body{margin:0;background:#07111f;color:#eef4ff;font:15px system-ui,sans-serif;padding:env(safe-area-inset-top) 10px 20px;max-width:480px;margin:auto}
+canvas{width:100%;border-radius:12px;touch-action:none;display:block}
+#hud{display:flex;justify-content:space-between;padding:10px 2px;font-weight:700;color:#ffd34d}
+#msg{min-height:40px;padding:6px 0;color:#8fd0ff}
+nav{display:flex;gap:6px}button{background:#14294a;color:inherit;border:0;border-radius:8px;padding:10px;font:inherit}
+nav button{flex:1}button.on{background:#2378d8}button:disabled{opacity:.45}
+.f{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #1c3157}.f span{flex:1}.f img,.f canvas{width:54px;height:54px;object-fit:contain}
+a{color:#8fd0ff}
+</style>
+<div id="hud"></div><canvas id="c" width="400" height="360"></canvas><div id="msg">Arrastra para manejar. Recoge una caja y llévala a la zona azul.</div>
+<nav></nav><div id="list"></div><p><a href="chat.html">Volver al chat</a></p>
+<script>
+const $=s=>document.querySelector(s),c=$('#c'),x=c.getContext('2d');
+let S={e:0,pj:'mascota',own:['mascota','guardia','casco'],mapa:0,mapas:[0],n:{est:0,bod:0,emp:0,mej:0},robot:0};
+try{Object.assign(S,JSON.parse(localStorage.csnFabrica||'{}'))}catch(_){}
+const save=()=>{try{localStorage.csnFabrica=JSON.stringify(S)}catch(_){}};
+// id, nombre, precio, imagen o [uniforme, casco, gafas]
+const PJ=[['mascota','Mascota CSN',0,'mascota'],['guardia','Guardia CSN',0,'guardia'],['casco','Operario con casco',0,['#2b6cb0','#ffc928',0]],['gafas','Ingeniera con gafas',5,['#177e6b','#eee',1]],['soldador','Técnico de campo',10,['#c4561f','#d33',1]],['navidad','Edición Navidad',25,'navidad'],['gorra','Jefe Chrono Shield',60,'gorra']];
+const MAPAS=[['Bodega CSN',0,'#16233d','#c99a5b'],['Supermercado',15,'#1f3b2c','#e8584f'],['Fábrica',30,'#33302b','#e0a21b'],['Puerto marítimo',50,'#0d3b56','#b4513f'],['Aeropuerto',75,'#3a4454','#7aa7e0'],['Centro comercial',100,'#3b2547','#e58ac0']];
+const OBRAS=[['est','Estanterías','Cada entrega da 1 estrella más',8],['bod','Ampliar bodega','Más cajas a la vez',12],['emp','Contratar trabajador','Entrega solo cada 15 s',20],['mej','Mejorar montacargas','Más velocidad',10]];
+const IMG={};['guardia','navidad','gorra'].forEach(n=>{IMG[n]=new Image();IMG[n].src='fabrica/'+n+'.png';IMG[n].onload=()=>panel()});
+let p={x:200,y:300},t={x:200,y:300},carga=0,cajas=[],urg=null,moneda=null,tab='';
+const msg=m=>$('#msg').textContent=m;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function llenar(){while(cajas.length<3+S.n.bod*2)cajas.push({x:rnd(20,180),y:rnd(30,250)})}
+function dibPJ(g,pj,cx,cy,h){const d=pj[3];if(d=='mascota'){const u=h/60,o=(col,a,b,q)=>{g.fillStyle=col;g.beginPath();g.arc(cx+a*u,cy+b*u,q*u,0,7);g.fill()},r=(col,a,b,w,q)=>{g.fillStyle=col;g.fillRect(cx+a*u,cy+b*u,w*u,q*u)};
+ r('#12294f',-12,-24,24,24);o('#2f6fd6',-13,-48,6);o('#2f6fd6',13,-48,6);o('#2f6fd6',0,-37,16);r('#07111f',-13,-45,26,8);r('#5ff0ff',-10,-42,20,2);r('#fff',-8,-31,16,5);
+ g.strokeStyle='#ffd34d';g.lineWidth=2*u;g.beginPath();g.ellipse(cx,cy-57*u,11*u,3*u,0,0,7);g.stroke();g.fillStyle='#5ff0ff';g.font='bold '+16*u+'px sans-serif';g.fillText('∞',cx-6*u,cy-8*u);return}
+ if(typeof d=='string'){const i=IMG[d];if(i.width){const w=h*i.width/i.height;g.drawImage(i,cx-w/2,cy-h,w,h)}return}
+ const u=h/60,r=(col,a,b,w,q)=>{g.fillStyle=col;g.fillRect(cx+a*u,cy+b*u,w*u,q*u)};
+ r(d[0],-13,-30,26,22);r('#f2c29a',-11,-48,22,18);r(d[1],-13,-56,26,10);r('#222',-10,-8,8,8);r('#222',2,-8,8,8);r('#111',-6,-40,3,3);r('#111',4,-40,3,3);
+ if(d[2]){g.strokeStyle='#111';g.lineWidth=u;g.strokeRect(cx-9*u,cy-42*u,8*u,7*u);g.strokeRect(cx+1*u,cy-42*u,8*u,7*u)}}
+function entregar(n){S.e+=n;save();hud()}
+function hud(){$('#hud').innerHTML=`<span>⭐ ${S.e}</span><span>${MAPAS[S.mapa][0]}</span>`}
+function loop(){const m=MAPAS[S.mapa],v=3+S.n.mej*.8,dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy);
+ if(d>v){p.x+=dx/d*v;p.y+=dy/d*v}
+ llenar();
+ if(!carga){const i=cajas.findIndex(b=>Math.hypot(b.x-p.x,b.y-p.y+20)<28);if(i>=0){carga=cajas[i]===urg?2:1;cajas.splice(i,1)}}
+ else if(p.x>300){const g=1+S.n.est+(carga==2?3:0);carga=0;entregar(g);msg(`Entrega lista: +${g} ⭐`)}
+ x.fillStyle=m[2];x.fillRect(0,0,400,360);x.fillStyle='#1d5fa8';x.fillRect(300,0,100,360);x.fillStyle='#fff';x.font='bold 13px system-ui';x.fillText('Descargar',318,20);
+ for(let i=0;i<S.n.est;i++){x.fillStyle='#41608c';x.fillRect(8,50+i*62,120,5);x.fillStyle=m[3];x.fillRect(16,32+i*62,18,18);x.fillRect(40,32+i*62,18,18)}
+ for(let i=0;i<S.n.emp;i++)dibPJ(x,PJ.find(a=>a[0]=='casco'),325+i%2*45,90+i*60,48);
+ cajas.forEach(b=>{x.fillStyle=b===urg?'#ff4d4d':m[3];x.fillRect(b.x-12,b.y-12,24,24)});
+ x.fillStyle='#f2b824';x.fillRect(p.x-24,p.y-16,48,18);x.fillStyle='#111';x.beginPath();x.arc(p.x-14,p.y+4,8,0,7);x.arc(p.x+14,p.y+4,8,0,7);x.fill();
+ dibPJ(x,PJ.find(a=>a[0]==S.pj)||PJ[0],p.x,p.y-10,62);
+ if(carga){x.fillStyle=carga==2?'#ff4d4d':m[3];x.fillRect(p.x+22,p.y-28,20,20)}
+ if(S.robot){const rx=p.x-40,ry=p.y-35;x.fillStyle='#5ad1ff';x.fillRect(rx-9,ry-9,18,18);x.fillStyle='#07111f';x.fillRect(rx-6,ry-4,12,4);
+  const b=urg&&cajas.includes(urg)?urg:cajas[0];
+  if(b&&!carga){x.strokeStyle='#5ad1ff';x.setLineDash([4,6]);x.beginPath();x.moveTo(rx,ry);x.lineTo(b.x,b.y);x.stroke();x.setLineDash([])}
+  if(moneda){x.fillStyle='#ffd34d';x.fillText('★',moneda.x,moneda.y);moneda.x+=(rx-moneda.x)*.03;moneda.y+=(ry-moneda.y)*.03;if(Math.hypot(rx-moneda.x,ry-moneda.y)<14){moneda=null;entregar(1)}}}
+ requestAnimationFrame(loop)}
+const mover=e=>{const r=c.getBoundingClientRect();t={x:(e.clientX-r.left)*400/r.width,y:(e.clientY-r.top)*360/r.height+20}};
+c.onpointerdown=mover;c.onpointermove=e=>e.buttons&&mover(e);
+function fila(nombre,info,label,off,fn,pj){const f=document.createElement('div');f.className='f';
+ if(pj){const k=document.createElement('canvas');k.width=k.height=70;dibPJ(k.getContext('2d'),pj,35,68,66);f.append(k)}
+ const s=document.createElement('span');s.innerHTML=`<b>${nombre}</b><br>${info}`;const b=document.createElement('button');b.textContent=label;b.disabled=off;b.onclick=()=>{fn();save();hud();panel()};f.append(s,b);$('#list').append(f)}
+const pagar=n=>{S.e-=n};
+function panel(){$('#list').innerHTML='';document.querySelectorAll('nav button').forEach(b=>b.className=b.textContent==tab?'on':'');
+ if(tab=='Personajes')PJ.forEach(a=>{const o=S.own.includes(a[0])||!a[2];fila(a[1],o?'Disponible':a[2]+' ⭐',S.pj==a[0]?'En uso':o?'Usar':'Desbloquear',S.pj==a[0]||!o&&S.e<a[2],()=>{if(!o){pagar(a[2]);S.own.push(a[0])}S.pj=a[0]},a)});
+ if(tab=='Almacén')OBRAS.forEach(([k,n,i,base])=>{const q=S.n[k],pr=base*(q+1),max=q>=5;fila(n+' (nivel '+q+')',i,max?'Máximo':pr+' ⭐',max||S.e<pr,()=>{pagar(pr);S.n[k]++})});
+ if(tab=='Mapas')MAPAS.forEach((a,i)=>{const o=S.mapas.includes(i);fila(a[0],o?'Abierto':a[1]+' ⭐',S.mapa==i?'Aquí':o?'Ir':'Abrir',S.mapa==i||!o&&S.e<a[1],()=>{if(!o){pagar(a[1]);S.mapas.push(i)}S.mapa=i})});
+ if(tab=='Robot')fila('Robot compañero','Señala cajas, recoge estrellas y avisa pedidos urgentes',S.robot?'Activo':'20 ⭐',S.robot||S.e<20,()=>{pagar(20);S.robot=1})}
+['Personajes','Almacén','Mapas','Robot'].forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{tab=tab==n?'':n;panel()};$('nav').append(b)});
+setInterval(()=>{if(S.n.emp&&!document.hidden)entregar(S.n.emp)},15000);
+setInterval(()=>{if(document.hidden)return;if(cajas.length){urg=cajas[0|rnd(0,cajas.length)];if(S.robot)msg('Robot: pedido urgente, la caja roja da +3 ⭐')}if(S.robot&&!moneda)moneda={x:rnd(30,280),y:rnd(40,330)}},12000);
+setInterval(()=>{if(tab)panel()},3000);
+hud();panel();loop();
+</script></html>
+<script src="fabrica-jefe.js"></script>
