@@ -17,7 +17,7 @@
 [Chrono Shield Networks у LinkedIn](https://www.linkedin.com/in/chrono-systems-a55a503a0/) ·
 [Учасник проєкту](https://www.linkedin.com/in/sokolyk-vasyl/)
 
-![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-3DDC84)
+![Android 7.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84)
 [![версія](https://img.shields.io/github/v/release/contactochronoshield-cyber/csn-ia-app?label=%D0%B2%D0%B5%D1%80%D1%81%D1%96%D1%8F&color=2563eb)](https://github.com/contactochronoshield-cyber/csn-ia-app/releases/latest)
 ![Ліцензія](https://img.shields.io/github/license/contactochronoshield-cyber/csn-ia-app)
 
