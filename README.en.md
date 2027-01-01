@@ -61,6 +61,22 @@ Feature availability depends on the app version, installed modules and connectiv
 <!-- CSN-FABRICA-MUNDO -->
 ## 🏭 New: Factory World
 
+<!-- CSN-FABRICA-INFO -->
+![Mundo Fábrica CSN: juego de logística Android hecho en Colombia](docs/fabrica.png)
+
+| Character or upgrade | In-game cost |
+|---|---|
+| Mascot, Guard, Operator | Free |
+| Engineer and Technician | 5 and 10 ⭐ |
+| Christmas | 25 ⭐ |
+| Chrono Shield Boss | 60 ⭐ |
+| Robot companion | 20 ⭐ |
+| New maps | 15 to 100 ⭐ |
+
+**Coming soon:** Founder Pack COP 10,000 and CSN Collection COP 20,000 to support technology made in Colombia. Not on sale yet.
+
+Want the factory game with your company brand? Write to contactochronoshield@gmail.com
+
 Type `juegos` in the chat, drive the forklift, deliver boxes and earn stars.
 
 - **Characters:** the CSN mascot and others are free; the rest are unlocked with stars.

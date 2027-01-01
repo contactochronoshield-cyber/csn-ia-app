@@ -61,6 +61,22 @@ A disponibilidade dos recursos depende da versão do aplicativo, dos módulos in
 <!-- CSN-FABRICA-MUNDO -->
 ## 🏭 Novo: Mundo Fábrica
 
+<!-- CSN-FABRICA-INFO -->
+![Mundo Fábrica CSN: juego de logística Android hecho en Colombia](docs/fabrica.png)
+
+| Personagem ou melhoria | Custo no jogo |
+|---|---|
+| Mascote, Guarda, Operário | Grátis |
+| Engenheira e Técnico | 5 e 10 ⭐ |
+| Natal | 25 ⭐ |
+| Chefe Chrono Shield | 60 ⭐ |
+| Robô companheiro | 20 ⭐ |
+| Novos mapas | 15 a 100 ⭐ |
+
+**Em breve:** Pacote Fundador COP 10.000 e Coleção CSN COP 20.000 para apoiar tecnologia feita na Colômbia. Ainda não estão à venda.
+
+Quer a fábrica com a marca da sua empresa? Escreva para contactochronoshield@gmail.com
+
 Digite `juegos` no chat, dirija a empilhadeira, entregue caixas e ganhe estrelas.
 
 - **Personagens:** o mascote CSN e outros são grátis; os demais são desbloqueados com estrelas.

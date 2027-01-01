@@ -5,7 +5,7 @@
 
 ![Chrono Shield Networks](docs/banner.jpg)
 
-**Versión actual: 1.9.31**
+**Versión actual: <a href="https://github.com/contactochronoshield-cyber/csn-ia-app/releases/latest">ver la última</a>**
 
 [![Versión](https://img.shields.io/github/v/release/contactochronoshield-cyber/csn-ia-app?label=versi%C3%B3n&color=0b5ed7)](https://github.com/contactochronoshield-cyber/csn-ia-app/releases/latest)
 ![Android](https://img.shields.io/badge/Android-7%2B-3ddc84)
@@ -126,6 +126,22 @@ La disponibilidad de las funciones depende de la versión, los módulos instalad
 
 <!-- CSN-FABRICA-MUNDO -->
 ## 🏭 Nuevo: Mundo Fábrica
+
+<!-- CSN-FABRICA-INFO -->
+![Mundo Fábrica CSN: juego de logística Android hecho en Colombia](docs/fabrica.png)
+
+| Personaje o mejora | Costo en el juego |
+|---|---|
+| Mascota, Guardia, Operario | Gratis |
+| Ingeniera y Técnico | 5 y 10 ⭐ |
+| Navidad | 25 ⭐ |
+| Jefe Chrono Shield | 60 ⭐ |
+| Robot compañero | 20 ⭐ |
+| Mapas nuevos | 15 a 100 ⭐ |
+
+**Próximamente:** Paquete Fundador $10.000 COP y Colección CSN $20.000 COP para apoyar tecnología hecha en Colombia. Aún no están a la venta.
+
+¿Quieres la Fábrica con la marca de tu empresa? Escríbenos a contactochronoshield@gmail.com
 
 Escribe `juegos` en el chat, maneja el montacargas, entrega cajas y gana estrellas.
 
