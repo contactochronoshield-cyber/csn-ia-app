@@ -91,3 +91,6 @@ backend-pro/data/books.db
 android/app/src/main/assets/*.backup-*
 backup-svg/
 backup-final-ia/
+*.apk
+.version-nueva
+build/

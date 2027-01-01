@@ -61,7 +61,7 @@ Feature availability depends on the app version, installed modules and connectiv
 <!-- CSN-FABRICA-MUNDO -->
 ## 🏭 New: Factory World
 
-Tap **Fábrica** in the chat, drive the forklift, deliver boxes and earn stars.
+Type `juegos` in the chat, drive the forklift, deliver boxes and earn stars.
 
 - **Characters:** the CSN mascot and others are free; the rest are unlocked with stars.
 - **Your warehouse:** shelves, expansions, workers and upgrades.
@@ -69,6 +69,11 @@ Tap **Fábrica** in the chat, drive the forklift, deliver boxes and earn stars.
 - **Robot companion:** points to boxes, collects stars and warns about urgent orders.
 
 **[⬇️ Download the latest version](https://github.com/contactochronoshield-cyber/csn-ia-app/releases/latest)**
+
+<!-- CSN-JUEGOS -->
+## 🎮 How to open the games
+
+Type `juegos` in the chat to open the factory. In the Chrono Lab terminal type `navidad` (Santa and his reindeer) or `virus` (robot vs. viruses and spyware).
 
 <!-- CSN-NOVEDADES -->
 ## 🆕 What's new in v1.9.x

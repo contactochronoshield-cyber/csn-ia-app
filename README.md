@@ -127,7 +127,7 @@ La disponibilidad de las funciones depende de la versión, los módulos instalad
 <!-- CSN-FABRICA-MUNDO -->
 ## 🏭 Nuevo: Mundo Fábrica
 
-Toca **Fábrica** en el chat, maneja el montacargas, entrega cajas y gana estrellas.
+Escribe `juegos` en el chat, maneja el montacargas, entrega cajas y gana estrellas.
 
 - **Personajes:** la mascota CSN y otros gratis; los demás se desbloquean con estrellas.
 - **Tu almacén:** estanterías, ampliaciones, trabajadores y mejoras.
@@ -135,6 +135,11 @@ Toca **Fábrica** en el chat, maneja el montacargas, entrega cajas y gana estrel
 - **Robot compañero:** señala cajas, recoge estrellas y avisa pedidos urgentes.
 
 **[⬇️ Descargar la última versión](https://github.com/contactochronoshield-cyber/csn-ia-app/releases/latest)**
+
+<!-- CSN-JUEGOS -->
+## 🎮 Cómo abrir los juegos
+
+En el chat escribe `juegos` para abrir la Fábrica. En la terminal de Chrono Lab escribe `navidad` (Papá Noel y sus renos) o `virus` (robot contra virus y spyware).
 
 <!-- CSN-NOVEDADES -->
 ## 🆕 Novedades de la v1.9.x
